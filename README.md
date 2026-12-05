@@ -1,4 +1,4 @@
-# Fieldwork
+# ShiftMatch
 
 A responsive hospitality employment-board demo for businesses and students. The site and its scheduling API run together in a dependency-free Node.js server.
 
@@ -46,7 +46,7 @@ The manager can add employee names and emails to the local directory. Employees 
 
 ## Set up Supabase employee accounts and time approval
 
-1. Create a Supabase project and enable email/password authentication **with email confirmation enabled**. Configure the Supabase Auth Site URL and redirect allowlist for the local/production Fieldwork URLs so confirmation links return to the app. The app creates the initial manager account from private environment variables on first startup.
+1. Create a Supabase project and enable email/password authentication **with email confirmation enabled**. Configure the Supabase Auth Site URL and redirect allowlist for the local/production ShiftMatch URLs so confirmation links return to the app. The app creates the initial manager account from private environment variables on first startup.
 2. In the Supabase SQL Editor, run `supabase-schema.sql`. If you already ran an older version, run the updated file again to create the employee directory table.
 3. Configure these environment variables for the Node server (for Render, add them as private environment variables):
    - `SUPABASE_URL`: project URL.
@@ -123,7 +123,7 @@ From this project folder, create an empty GitHub repository, then connect and pu
 ```powershell
 git init
 git add .
-git commit -m "Prepare Fieldwork demo"
+git commit -m "Prepare ShiftMatch demo"
 git branch -M main
 git remote add origin https://github.com/<your-user>/<your-repository>.git
 git push -u origin main

@@ -295,7 +295,7 @@ async function requestAiFeedback() {
     updateAiAvailability();
     aiStatus.textContent =
       error instanceof TypeError
-        ? "The AI checker couldn't be reached. Make sure the Fieldwork server is running."
+        ? "The AI checker couldn't be reached. Make sure the ShiftMatch server is running."
         : error.message;
     console.error("AI CV feedback failed.", error);
   } finally {

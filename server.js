@@ -109,7 +109,7 @@ function requireSameOrigin(request) {
     originHost = "";
   }
   if (!originHost || originHost !== request.headers.host) {
-    throw new WorkforceError(403, "This request must come from the Fieldwork website.");
+    throw new WorkforceError(403, "This request must come from the ShiftMatch website.");
   }
 }
 
@@ -757,12 +757,12 @@ async function startServer() {
 
   server.listen(Number(process.env.PORT) || 8000, "0.0.0.0", () => {
     const address = server.address();
-    console.log(`Fieldwork is listening on http://localhost:${address.port}`);
+    console.log(`ShiftMatch is listening on http://localhost:${address.port}`);
   });
 }
 
 startServer().catch((error) => {
-  console.error("Fieldwork could not start.", error);
+  console.error("ShiftMatch could not start.", error);
   process.exitCode = 1;
 });
 

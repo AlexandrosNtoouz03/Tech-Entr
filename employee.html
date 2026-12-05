@@ -8,7 +8,7 @@
       content="View your hospitality work timetable by week or month."
     />
     <meta name="theme-color" content="#f6f5f1" />
-    <title>My timetable â€” Fieldwork</title>
+    <title>My timetable — ShiftMatch</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -37,9 +37,9 @@
         <span></span>
         <span></span>
       </button>
-      <a class="brand" href="index.html" aria-label="Fieldwork home">
+      <a class="brand" href="index.html" aria-label="ShiftMatch home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
-        <span>fieldwork</span>
+        <span>shiftmatch</span>
       </a>
       <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
         <a aria-current="page" href="#timetable">My timetable</a>
@@ -57,15 +57,15 @@
       <p class="prototype-note section-wrap" id="workforce-page-status" role="status" aria-live="polite"></p>
       <section class="team-heading section-wrap" aria-labelledby="employee-title">
         <div>
-          <p class="eyebrow"><span class="status-dot"></span> Employee timetable Â· <span id="employee-company-name">Company</span></p>
+          <p class="eyebrow"><span class="status-dot"></span> Employee timetable · <span id="employee-company-name">Company</span></p>
           <h1 id="employee-title">My work week<span class="heading-period">.</span></h1>
           <p class="dashboard-intro">See when you are scheduled to work and plan the rest of your week with your employer.</p>
         </div>
-        <a class="text-link" href="availability.html">Add unavailability <span aria-hidden="true">â†—</span></a>
+        <a class="text-link" href="availability.html">Add unavailability <span aria-hidden="true">↗</span></a>
       </section>
 
       <p class="prototype-note section-wrap" id="timetable-status" role="status" aria-live="polite">
-        Loading your Mukaka timetable from the same-origin scheduling serviceâ€¦
+        Loading your Mukaka timetable from the same-origin scheduling service…
       </p>
 
       <section class="timetable-section section-wrap" id="timetable" aria-labelledby="timetable-title">
@@ -81,9 +81,9 @@
               <button class="view-button" id="month-view" type="button" aria-pressed="false">Month</button>
             </div>
             <div class="week-controls" aria-label="Navigate timetable">
-              <button class="week-button" id="previous-period" type="button" aria-label="Previous week">â†</button>
+              <button class="week-button" id="previous-period" type="button" aria-label="Previous week">←</button>
               <button class="week-button" id="current-period" type="button">Today</button>
-              <button class="week-button" id="next-period" type="button" aria-label="Next week">â†’</button>
+              <button class="week-button" id="next-period" type="button" aria-label="Next week">→</button>
             </div>
           </div>
         </div>
@@ -108,13 +108,13 @@
           <label class="form-field" for="shift-swap-own-shift">
             Your shift
             <select id="shift-swap-own-shift" name="requesterShiftId" required>
-              <option value="">Loading your future shiftsâ€¦</option>
+              <option value="">Loading your future shifts…</option>
             </select>
           </label>
           <label class="form-field" for="shift-swap-counterparty-shift">
             Coworker's shift
             <select id="shift-swap-counterparty-shift" name="counterpartyShiftId" required>
-              <option value="">Loading coworker shiftsâ€¦</option>
+              <option value="">Loading coworker shifts…</option>
             </select>
           </label>
           <button class="button button-dark" type="submit">Send shift change request</button>
@@ -123,7 +123,7 @@
         <div class="employee-shift-swap-requests">
           <h3>Your shift-change requests</h3>
           <div id="employee-shift-swap-requests" aria-live="polite">
-            <p class="empty-state">Loading shift-change requestsâ€¦</p>
+            <p class="empty-state">Loading shift-change requests…</p>
           </div>
         </div>
       </section>
@@ -134,17 +134,17 @@
           <h2>Need time off?</h2>
           <p>Let your manager know when you are unavailable before the next schedule is made.</p>
         </div>
-        <a class="button button-dark" href="availability.html">Share your availability <span aria-hidden="true">â†—</span></a>
+        <a class="button button-dark" href="availability.html">Share your availability <span aria-hidden="true">↗</span></a>
       </section>
     </main>
 
     <footer class="site-footer section-wrap">
       <a class="brand footer-brand" href="index.html">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
-        <span>fieldwork</span>
+        <span>shiftmatch</span>
       </a>
       <p>Good things take good people.</p>
-      <span>Â© <span id="current-year"></span> Fieldwork</span>
+      <span>© <span id="current-year"></span> ShiftMatch</span>
     </footer>
   </body>
 </html>
