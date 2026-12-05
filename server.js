@@ -14,9 +14,14 @@ const {
 const { ShiftSwapService } = require("./shift-swap-service");
 const { WorkforceError, createWorkforceService } = require("./workforce-service");
 const { createWorkforceLocalService } = require("./workforce-local-service");
+const { CvFeedbackError, createCvAiService } = require("./cv-ai-service");
 
 const rootDirectory = __dirname;
 const maximumRequestBytes = 64 * 1024;
+const maximumCvFeedbackRequestBytes = 256 * 1024;
+const cvFeedbackWindowMs = 10 * 60 * 1000;
+const cvFeedbackRequestsPerWindow = 10;
+const cvFeedbackRequestLog = new Map();
 const blockedStaticFiles = new Set([
   "package.json",
   "package-lock.json",
@@ -30,6 +35,9 @@ const blockedStaticFiles = new Set([
   "workforce-service.js",
   "workforce-service.test.js",
   "workforce-local-service.js",
+  "workforce-local-service.test.js",
+  "cv-ai-service.js",
+  "cv-ai-service.test.js",
   "employee-catalog.js",
   "supabase-schema.sql",
   ".fieldwork-local-data.json",
@@ -52,6 +60,7 @@ const USE_SUPABASE = false;
 const workforceService = USE_SUPABASE
   ? createWorkforceService()
   : createWorkforceLocalService();
+const cvAiService = createCvAiService();
 const accessCookieName = "fieldwork_access";
 const refreshCookieName = "fieldwork_refresh";
 
@@ -335,7 +344,7 @@ function sendError(response, statusCode, message) {
   sendJson(response, statusCode, { error: message });
 }
 
-function readJsonBody(request) {
+function readJsonBody(request, maximumBytes = maximumRequestBytes) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let byteCount = 0;
@@ -343,7 +352,7 @@ function readJsonBody(request) {
 
     request.on("data", (chunk) => {
       byteCount += chunk.length;
-      if (byteCount > maximumRequestBytes) {
+      if (byteCount > maximumBytes) {
         tooLarge = true;
         return;
       }
@@ -352,7 +361,7 @@ function readJsonBody(request) {
     request.on("error", reject);
     request.on("end", () => {
       if (tooLarge) {
-        const error = new Error("Request body exceeds the 64 KB limit.");
+        const error = new Error(`Request body exceeds the ${Math.round(maximumBytes / 1024)} KB limit.`);
         error.statusCode = 413;
         reject(error);
         return;
@@ -594,6 +603,7 @@ function serveStaticFile(request, response, pathname) {
   if (
     relativePath.startsWith("..") ||
     path.isAbsolute(relativePath) ||
+    relativePath.split(path.sep)[0] === "node_modules" ||
     blockedStaticFiles.has(path.basename(filePath)) ||
     path.basename(filePath).startsWith(".")
   ) {
@@ -637,6 +647,32 @@ function serveStaticFile(request, response, pathname) {
   });
 }
 
+function allowCvFeedbackRequest(request) {
+  const clientKey = request.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const recent = (cvFeedbackRequestLog.get(clientKey) || []).filter(
+    (timestamp) => now - timestamp < cvFeedbackWindowMs,
+  );
+  if (recent.length >= cvFeedbackRequestsPerWindow) {
+    cvFeedbackRequestLog.set(clientKey, recent);
+    return false;
+  }
+  recent.push(now);
+  cvFeedbackRequestLog.set(clientKey, recent);
+  return true;
+}
+
+async function handleCvFeedbackRequest(request, response) {
+  requireSameOrigin(request);
+  if (!allowCvFeedbackRequest(request)) {
+    sendError(response, 429, "Too many AI checks from this device. Wait a few minutes and try again.");
+    return;
+  }
+  const body = await readJsonBody(request, maximumCvFeedbackRequestBytes);
+  const feedback = await cvAiService.reviewCv(body);
+  sendJson(response, 200, feedback);
+}
+
 const server = http.createServer((request, response) => {
   let requestUrl;
   try {
@@ -644,6 +680,18 @@ const server = http.createServer((request, response) => {
   } catch {
     response.writeHead(400);
     response.end("Bad request");
+    return;
+  }
+
+  if (request.method === "POST" && requestUrl.pathname === "/api/cv-feedback") {
+    handleCvFeedbackRequest(request, response).catch((error) => {
+      if (error instanceof CvFeedbackError || error instanceof WorkforceError || error.statusCode) {
+        sendError(response, error.statusCode ?? 400, error.message);
+        return;
+      }
+      console.error("CV feedback request failed.", error);
+      sendError(response, 500, "The AI checker failed. Please try again.");
+    });
     return;
   }
 

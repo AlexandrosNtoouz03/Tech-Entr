@@ -3,6 +3,11 @@ const selectedFile = document.querySelector("#selected-file");
 const cvStatus = document.querySelector("#cv-status");
 const jobDataStatus = document.querySelector("#job-data-status");
 const cvResults = document.querySelector("#cv-results");
+const aiButton = document.querySelector("#cv-ai-button");
+const aiStatus = document.querySelector("#cv-ai-status");
+const aiResults = document.querySelector("#cv-ai-results");
+const aiMaximumJobs = 20;
+const aiMaximumCvCharacters = 40000;
 const jobStorageKey = "fieldwork-employment-listings-v1";
 const maximumFileSize = 10 * 1024 * 1024;
 const pdfJsModuleUrl = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
@@ -144,6 +149,159 @@ function updateJobDataStatus() {
     );
   } else if (availableJobs === null) {
     cvResults.replaceChildren(createCvTextElement("p", "empty-state", storedData.message));
+  }
+  updateAiAvailability();
+}
+
+function updateAiAvailability() {
+  if (!(aiButton instanceof HTMLButtonElement) || !(aiStatus instanceof HTMLElement)) {
+    return;
+  }
+  if (aiRequest) {
+    aiButton.disabled = true;
+    return;
+  }
+  if (!cvText) {
+    aiButton.disabled = true;
+    aiStatus.textContent = "Choose a CV first.";
+    return;
+  }
+  if (!Array.isArray(availableJobs) || availableJobs.length === 0) {
+    aiButton.disabled = true;
+    aiStatus.textContent = "AI feedback needs at least one employer listing saved in this browser.";
+    return;
+  }
+  if (cvText.trim().length > aiMaximumCvCharacters) {
+    aiButton.disabled = true;
+    aiStatus.textContent = "This CV is too long for AI feedback. Shorten it to under 40,000 characters.";
+    return;
+  }
+  aiButton.disabled = false;
+  const count = Math.min(availableJobs.length, aiMaximumJobs);
+  aiStatus.textContent =
+    availableJobs.length > aiMaximumJobs
+      ? `Ready. AI feedback covers the first ${aiMaximumJobs} of ${availableJobs.length} listings.`
+      : `Ready to review your CV against ${count} ${count === 1 ? "listing" : "listings"}.`;
+}
+
+function resetAiFeedback() {
+  if (aiRequest) {
+    aiRequest.abort();
+    aiRequest = null;
+  }
+  if (aiResults instanceof HTMLElement) {
+    aiResults.hidden = true;
+    aiResults.replaceChildren();
+  }
+  updateAiAvailability();
+}
+
+function appendAiList(container, headingText, items, emptyText) {
+  const section = document.createElement("section");
+  section.className = "cv-result-section";
+  section.append(createCvTextElement("h3", "", headingText));
+  if (items.length === 0) {
+    section.append(createCvTextElement("p", "cv-keyword-empty", emptyText));
+  } else {
+    const list = document.createElement("ul");
+    list.className = "cv-ai-list";
+    items.forEach((item) => list.append(createCvTextElement("li", "", item)));
+    section.append(list);
+  }
+  container.append(section);
+}
+
+function renderAiFeedback(feedback, jobs) {
+  const jobsById = new Map(jobs.map((job) => [job.id, job]));
+  const fragment = document.createDocumentFragment();
+  fragment.append(createCvTextElement("p", "eyebrow", "AI feedback"));
+
+  const overall = document.createElement("article");
+  overall.className = "cv-job-result";
+  overall.append(createCvTextElement("h3", "cv-job-title", "Your CV overall"));
+  overall.append(createCvTextElement("p", "cv-ai-summary", feedback.overallSummary));
+  fragment.append(overall);
+
+  feedback.jobs.forEach((entry) => {
+    const job = jobsById.get(entry.jobId);
+    if (!job) {
+      return;
+    }
+    const card = document.createElement("article");
+    card.className = "cv-job-result";
+    card.append(createCvTextElement("h3", "cv-job-title", job.title));
+    card.append(
+      createCvTextElement("p", "cv-job-meta", `${job.business} · ${job.contractType} · ${job.hoursPerWeek}`),
+    );
+    card.append(createCvTextElement("p", "cv-ai-summary", entry.fitSummary));
+    appendAiList(card, "What matches", entry.strengths, "No clear matches were found.");
+    appendAiList(card, "Not shown in your CV", entry.gaps, "No gaps were found.");
+    appendAiList(card, "Suggested edits", entry.suggestions, "No suggestions for this listing.");
+    fragment.append(card);
+  });
+
+  fragment.append(
+    createCvTextElement(
+      "p",
+      "cv-comparison-note",
+      "AI feedback can be wrong. It is a prompt to review your CV, not a hiring decision, and something missing from your CV doesn't mean you lack the skill.",
+    ),
+  );
+  aiResults.replaceChildren(fragment);
+  aiResults.hidden = false;
+}
+
+async function requestAiFeedback() {
+  if (aiRequest || !cvText || !Array.isArray(availableJobs) || availableJobs.length === 0) {
+    return;
+  }
+  const jobs = availableJobs.slice(0, aiMaximumJobs).map((job) => ({
+    id: job.id,
+    title: job.title,
+    business: job.business,
+    contractType: job.contractType,
+    hoursPerWeek: job.hoursPerWeek,
+    description: job.description,
+  }));
+  const controller = new AbortController();
+  aiRequest = controller;
+  aiButton.disabled = true;
+  aiButton.textContent = "Reviewing…";
+  aiStatus.textContent = "Claude is reading your CV. This usually takes under a minute.";
+
+  try {
+    const response = await fetch("/api/cv-feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cvText, jobs }),
+      signal: controller.signal,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || "The AI checker failed. Try again later.");
+    }
+    if (aiRequest !== controller) {
+      return;
+    }
+    renderAiFeedback(result, jobs);
+    aiRequest = null;
+    updateAiAvailability();
+    aiStatus.textContent = "AI feedback is ready above the keyword comparison.";
+  } catch (error) {
+    if (controller.signal.aborted || aiRequest !== controller) {
+      return;
+    }
+    aiRequest = null;
+    updateAiAvailability();
+    aiStatus.textContent =
+      error instanceof TypeError
+        ? "The AI checker couldn't be reached. Make sure the Fieldwork server is running."
+        : error.message;
+    console.error("AI CV feedback failed.", error);
+  } finally {
+    if (aiButton instanceof HTMLButtonElement) {
+      aiButton.textContent = "Get AI feedback";
+    }
   }
 }
 
@@ -293,6 +451,7 @@ async function extractDocxText(file) {
 let availableJobs = [];
 let cvText = "";
 let processingRequest = 0;
+let aiRequest = null;
 
 if (
   cvFileInput instanceof HTMLInputElement &&
@@ -309,6 +468,7 @@ if (
     const file = cvFileInput.files?.[0];
     cvText = "";
     cvResults.replaceChildren();
+    resetAiFeedback();
 
     if (!file) {
       selectedFile.textContent = "No CV selected.";
@@ -360,6 +520,7 @@ if (
       selectedFile.textContent = `${file.name} processed locally (${sizeInMegabytes} MB).`;
       cvStatus.textContent = "CV text extracted locally. Comparing it with saved employer listings.";
       renderComparisons(cvText);
+      updateAiAvailability();
     } catch (error) {
       if (requestId !== processingRequest) {
         return;
@@ -370,6 +531,10 @@ if (
       console.error("CV extraction and comparison failed.", error);
     }
   });
+
+  if (aiButton instanceof HTMLButtonElement) {
+    aiButton.addEventListener("click", requestAiFeedback);
+  }
 
   window.addEventListener("storage", (event) => {
     if (event.key === jobStorageKey || event.key === null) {
