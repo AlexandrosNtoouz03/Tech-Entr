@@ -46,10 +46,12 @@ const today = new Date().toISOString().slice(0, 10);
 let publishedSchedule = createDemoSchedule(today);
 let latestDraft = null;
 const shiftSwapService = new ShiftSwapService(publishedSchedule);
-const workforceService =
-  process.env.WORKFORCE_MODE === "local"
-    ? createWorkforceLocalService()
-    : createWorkforceService();
+// Local-only for now: accounts and time entries are stored in .fieldwork-local-data.json.
+// The Supabase integration (workforce-service.js) is kept; set this to true to switch back to it.
+const USE_SUPABASE = false;
+const workforceService = USE_SUPABASE
+  ? createWorkforceService()
+  : createWorkforceLocalService();
 const accessCookieName = "fieldwork_access";
 const refreshCookieName = "fieldwork_refresh";
 
