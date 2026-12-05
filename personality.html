@@ -1,0 +1,129 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Reflect on your work preferences and the hospitality team environment where you do your best work."
+    />
+    <meta name="theme-color" content="#f4f6f4" />
+    <title>Work-style reflection â€” Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
+    <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="team.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <script src="accounts.js?v=shift-swaps-1" defer></script>
+    <script src="script.js?v=menu-2" defer></script>
+    <script src="tools.js" defer></script>
+  </head>
+  <body data-account-roles="student,employee">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="brand" href="index.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="students.html">Find jobs</a>
+        <a aria-current="page" href="#work-style-form">Work style</a>
+        <a href="cv-checker.html">CV checker</a>
+        <a href="employee.html">Current employee</a>
+        <span class="account-badge" id="demo-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-demo-signout hidden>Sign out</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="team-heading section-wrap" aria-labelledby="work-style-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> For applicants and current employees</p>
+          <h1 id="work-style-title">How do you like to work?<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Reflect on the pace, tasks, and team environment that help you do your best work in hospitality.</p>
+        </div>
+      </section>
+
+      <p class="prototype-note section-wrap">
+        This is a non-clinical reflection, not a scored personality or hiring test. Answers stay in this page and are not saved or used to rank applicants.
+      </p>
+
+      <section class="tool-layout section-wrap">
+        <form class="tool-panel work-style-form" id="work-style-form">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">No right or wrong answers</p>
+              <h2>Work preferences</h2>
+            </div>
+          </div>
+
+          <fieldset class="question-group">
+            <legend>What kind of pace do you usually enjoy?</legend>
+            <label><input type="radio" name="pace" value="busy" required /> A lively, fast-paced shift</label>
+            <label><input type="radio" name="pace" value="steady" /> A steady, predictable pace</label>
+            <label><input type="radio" name="pace" value="varied" /> A mix, depending on the day</label>
+          </fieldset>
+
+          <fieldset class="question-group">
+            <legend>Which kind of work sounds most appealing?</legend>
+            <label><input type="radio" name="setting" value="guest-facing" required /> Welcoming and helping guests</label>
+            <label><input type="radio" name="setting" value="behind-scenes" /> Preparing, organizing, or supporting the team</label>
+            <label><input type="radio" name="setting" value="both" /> A combination of both</label>
+          </fieldset>
+
+          <fieldset class="question-group">
+            <legend>What helps you feel confident at work?</legend>
+            <label><input type="radio" name="structure" value="clear" required /> Clear routines and expectations</label>
+            <label><input type="radio" name="structure" value="variety" /> Variety and room to adapt</label>
+            <label><input type="radio" name="structure" value="balance" /> A balance of structure and variety</label>
+          </fieldset>
+
+          <fieldset class="question-group">
+            <legend>How do you prefer to work with others?</legend>
+            <label><input type="radio" name="teamwork" value="collaborative" required /> Closely with a team</label>
+            <label><input type="radio" name="teamwork" value="independent" /> Independently, with support nearby</label>
+            <label><input type="radio" name="teamwork" value="both" /> A mix of teamwork and independent tasks</label>
+          </fieldset>
+
+          <button class="button button-dark" type="submit">Show my reflection <span aria-hidden="true">â†—</span></button>
+        </form>
+
+        <aside class="tool-panel reflection-panel" aria-labelledby="reflection-title">
+          <p class="eyebrow">A conversation starter</p>
+          <h2 id="reflection-title">Your reflection</h2>
+          <div id="work-style-result" aria-live="polite">
+            <p class="empty-state">Answer the questions to see a short summary of your preferences and topics to discuss with a manager or team.</p>
+          </div>
+          <p class="tool-help">Use this to discuss team expectations and role requirementsâ€”not to decide whether someone should be hired.</p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>Â© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>
+

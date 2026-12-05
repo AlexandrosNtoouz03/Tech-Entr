@@ -1,0 +1,13 @@
+{
+  "name": "fieldwork-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Same-origin Fieldwork demo site and scheduling API",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

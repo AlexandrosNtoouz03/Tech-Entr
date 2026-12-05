@@ -1,0 +1,288 @@
+.workforce-nav {
+  position: static;
+  display: flex;
+  width: auto;
+  max-height: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.workforce-panel {
+  margin-bottom: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  background: #f7f8f7;
+}
+
+.workforce-panel > p {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.workforce-clock {
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.workforce-current-state {
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.workforce-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.workforce-actions button:disabled,
+.workforce-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.workforce-actions [hidden] {
+  display: none;
+}
+
+.correction-breaks {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.correction-break-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.65rem;
+}
+
+.correction-break-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.workforce-form {
+  display: grid;
+  max-width: 440px;
+  gap: 1rem;
+}
+
+.workforce-form .button {
+  justify-self: start;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.password-panel {
+  border-left: 4px solid var(--lime);
+}
+
+.workforce-table-wrap {
+  overflow-x: auto;
+}
+
+.workforce-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.workforce-table th,
+.workforce-table td {
+  padding: 0.85rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.workforce-table th {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workforce-table td {
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.workforce-status {
+  display: inline-flex;
+  padding: 0.2rem 0.45rem;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.63rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.workforce-status[data-status="pending"],
+.workforce-status[data-status="on_break"] {
+  background: var(--yellow-soft);
+  color: var(--ink);
+}
+
+.workforce-status[data-status="rejected"] {
+  background: #f4dddd;
+  color: #752f2f;
+}
+
+.timesheet-card,
+.account-setup-row {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.timesheet-card:first-child,
+.account-setup-row:first-child {
+  padding-top: 0;
+}
+
+.timesheet-card:last-child,
+.account-setup-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.timesheet-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.timesheet-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.timesheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.timesheet-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+}
+
+.timesheet-review .form-field {
+  min-width: min(100%, 240px);
+  flex: 1;
+}
+
+.timesheet-review textarea {
+  min-height: 44px;
+  resize: vertical;
+}
+
+.account-setup-row {
+  grid-template-columns: minmax(140px, 0.7fr) minmax(200px, 1fr) auto;
+  align-items: center;
+}
+
+.account-setup-row strong {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+}
+
+.account-setup-row input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  font: 400 0.78rem var(--font-body);
+}
+
+.account-setup-row input:focus-visible,
+.timesheet-review textarea:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 1px;
+}
+
+.workforce-toast {
+  position: fixed;
+  z-index: 20;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(460px, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--ink);
+  color: white;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.workforce-toast button {
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 800px) {
+  .workforce-nav {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+  }
+
+  .account-setup-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .account-setup-row input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .workforce-nav .account-badge {
+    display: none;
+  }
+
+  .workforce-table {
+    min-width: 640px;
+  }
+
+  .account-setup-row {
+    grid-template-columns: 1fr;
+  }
+
+  .account-setup-row input {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .correction-break-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,850 @@
+.team-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: 4.3rem 2rem;
+}
+
+.team-heading .eyebrow {
+  margin-bottom: 1rem;
+}
+
+.team-heading h1 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(2.7rem, 5vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.085em;
+  line-height: 1.05;
+}
+
+.team-heading > a {
+  flex-shrink: 0;
+  margin-bottom: 0.5rem;
+}
+
+.timetable-section {
+  margin-bottom: 3.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: #fbfcfa;
+}
+
+.timetable-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.timetable-toolbar .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.timetable-toolbar h2 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.period-label {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.timetable-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--blue-soft);
+}
+
+.view-button {
+  min-height: 34px;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 600 0.72rem var(--font-body);
+}
+
+.view-button[aria-pressed="true"] {
+  background: #fffefa;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(17 36 61 / 14%);
+}
+
+.week-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.week-button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fffefa;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 0.75rem var(--font-body);
+}
+
+.week-button:hover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.timetable-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.timetable-scroll {
+  overflow-x: auto;
+}
+
+.timetable-scroll:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.timetable-grid.is-month-view {
+  min-width: 720px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.timetable-day {
+  min-height: 182px;
+  padding: 0.75rem 0.55rem;
+  border: 1px solid var(--line);
+  background: #f8faf8;
+}
+
+.is-month-view .timetable-day {
+  min-height: 125px;
+  padding: 0.55rem 0.4rem;
+}
+
+.timetable-day.is-today {
+  border-color: #c29d1c;
+  background: var(--yellow-soft);
+}
+
+.timetable-day.is-outside-month {
+  opacity: 0.55;
+}
+
+.timetable-day-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.timetable-day-name {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.timetable-day-date {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.timetable-shifts {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+}
+
+.timetable-shift {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.55rem 0.45rem;
+  border-left: 3px solid var(--lime);
+  background: var(--green);
+  color: #fffefa;
+}
+
+.timetable-shift-title {
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.timetable-shift-time,
+.timetable-shift-place {
+  color: #f7e8a4;
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+
+.no-shift {
+  margin: 0;
+  color: #8190a0;
+  font-size: 0.65rem;
+}
+
+.team-next-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 4rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.team-next-step .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.team-next-step h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.06em;
+}
+
+.team-next-step p:last-child {
+  max-width: 480px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.team-next-step .button {
+  flex-shrink: 0;
+}
+
+.availability-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  align-items: start;
+  gap: 1rem;
+  padding-bottom: 5rem;
+}
+
+.availability-form,
+.submitted-availability {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: #fbfcfa;
+}
+
+.availability-fields {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.all-day-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.schedule-draft-summary {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.schedule-draft-summary p,
+.schedule-draft-summary ul {
+  margin: 0;
+}
+
+.schedule-draft-summary ul {
+  padding-left: 20px;
+}
+
+.schedule-draft-summary li + li {
+  margin-top: 6px;
+}
+
+.schedule-draft-assignment-section {
+  margin-bottom: 18px;
+}
+
+.schedule-draft-assignment-section h3 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.schedule-draft-assignments {
+  max-height: 28rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+}
+
+.schedule-draft-assignment-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-draft-assignment {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  background: #fbfcfa;
+}
+
+.schedule-draft-assignment + .schedule-draft-assignment {
+  border-top: 1px solid var(--line);
+}
+
+.schedule-draft-employee {
+  color: var(--ink);
+}
+
+.schedule-draft-shift-details,
+.schedule-draft-role {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.team-scheduling-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.team-scheduling-setting {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+}
+
+.team-scheduling-setting legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.teamwork-preference-list,
+.staffing-slot-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.8rem 0 1rem;
+}
+
+.teamwork-preference-row,
+.staffing-slot-row {
+  display: grid;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.teamwork-preference-row {
+  grid-template-columns: minmax(0, 1fr) minmax(125px, 0.7fr) auto;
+}
+
+.staffing-slot-row {
+  grid-template-columns: minmax(100px, 0.8fr) minmax(130px, 1fr) repeat(2, minmax(95px, 0.7fr)) auto;
+}
+
+.teamwork-preference-members {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.teamwork-member-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.teamwork-preference-row select,
+.teamwork-member-row select,
+.staffing-slot-row select,
+.staffing-slot-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fffefa;
+  color: var(--ink);
+  font: 400 0.75rem/1.4 var(--font-body);
+}
+
+.teamwork-preference-row select:focus-visible,
+.teamwork-member-row select:focus-visible,
+.staffing-slot-row select:focus-visible,
+.staffing-slot-row input:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 1px;
+}
+
+.team-scheduling-setting .button {
+  min-height: 40px;
+}
+
+.schedule-draft-warning {
+  color: #8a4b16;
+  font-weight: 700;
+}
+
+.schedule-preview #publish-schedule-draft {
+  margin: 0 0 18px;
+}
+
+.schedule-draft-summary[hidden],
+#publish-schedule-draft[hidden] {
+  display: none;
+}
+
+.shift-swap-permissions,
+.manager-shift-swap-requests,
+.employee-shift-swap-requests {
+  display: grid;
+  gap: 16px;
+}
+
+.shift-swap-permission-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.shift-swap-permission-row {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line, #dce2dc);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+}
+
+.shift-swap-permission-row select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line, #dce2dc);
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+}
+
+.manager-shift-swap-requests {
+  margin-top: 28px;
+}
+
+.manager-shift-swap-requests h3,
+.employee-shift-swap-requests h3 {
+  margin: 0;
+}
+
+.shift-swap-section {
+  display: grid;
+  gap: 16px;
+}
+
+.shift-swap-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.shift-swap-form .form-status {
+  grid-column: 1 / -1;
+}
+
+.shift-swap-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line, #dce2dc);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.shift-swap-card h3,
+.shift-swap-card p {
+  margin: 0;
+}
+
+.shift-swap-status {
+  font-weight: 700;
+}
+
+.swap-role-check {
+  font-weight: 700;
+}
+
+.swap-role-check.is-passed {
+  color: #236043;
+}
+
+.swap-role-check.is-failed,
+.swap-log-override {
+  color: #8a4b16;
+}
+
+.shift-swap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.shift-swap-override {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+  align-items: center;
+}
+
+.shift-swap-event-log {
+  display: grid;
+  gap: 7px;
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: var(--muted, #52605a);
+}
+
+.shift-swap-event-log li span {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .shift-swap-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.all-day-field input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+
+.time-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.time-fields[hidden] {
+  display: none;
+}
+
+.optional-label {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.availability-form .form-field input,
+.availability-form .form-field textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fffefa;
+  color: var(--ink);
+  font: 400 0.78rem/1.5 var(--font-body);
+}
+
+.availability-form .form-field textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.availability-form .form-field input:focus-visible,
+.availability-form .form-field textarea:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 1px;
+}
+
+.availability-list,
+.manager-availability-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.manager-planner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.8fr);
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.manager-calendar-panel,
+.manager-availability-panel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  background: #fbfcfa;
+}
+
+.manager-calendar-panel .timetable-grid:not(.is-month-view) {
+  min-width: 640px;
+}
+
+.manager-calendar-panel .timetable-grid.is-month-view {
+  min-width: 720px;
+}
+
+.manager-calendar-panel .timetable-scroll {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  background: #fffefa;
+}
+
+.calendar-explainer {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.manager-calendar-event {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border-left: 3px solid var(--lime);
+  background: var(--green);
+  color: #fffefa;
+}
+
+.manager-calendar-shift {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border-left: 3px solid var(--green);
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.manager-calendar-employee {
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.manager-calendar-role {
+  color: var(--muted);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+
+.manager-calendar-time {
+  color: #f7e8a4;
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+
+.manager-calendar-source {
+  color: #f7e8a4;
+  font-size: 0.52rem;
+  line-height: 1.4;
+}
+
+.manager-calendar-shift .manager-calendar-time {
+  color: var(--green);
+}
+
+.manager-availability-panel .prototype-note {
+  margin: 0.65rem 0 1rem;
+}
+
+.manager-availability-panel .manager-availability-entry {
+  grid-template-columns: 1fr;
+}
+
+.manager-availability-panel .manager-availability-list {
+  max-height: 570px;
+  overflow-y: auto;
+}
+
+.availability-entry,
+.manager-availability-entry {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--blue-soft);
+}
+
+.availability-entry h3,
+.manager-availability-entry h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: -0.04em;
+}
+
+.availability-entry p,
+.manager-availability-entry p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.manager-availability-entry {
+  grid-template-columns: minmax(150px, 0.75fr) minmax(0, 1.25fr);
+  align-items: start;
+}
+
+.manager-entry-time {
+  color: var(--green) !important;
+  font-weight: 700;
+}
+
+.employee-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.3rem;
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.employee-entry a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.employee-entry a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .manager-planner-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .timetable-grid:not(.is-month-view) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .availability-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .team-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding-block: 3.5rem 1.5rem;
+  }
+
+  .team-heading > a {
+    margin-bottom: 0;
+  }
+
+  .team-next-step,
+  .manager-calendar-panel .timetable-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .timetable-grid:not(.is-month-view) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teamwork-preference-row,
+  .staffing-slot-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .timetable-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .team-heading {
+    padding-top: 3rem;
+  }
+
+  .team-heading h1 {
+    font-size: clamp(2.55rem, 12vw, 3.5rem);
+  }
+
+  .timetable-section,
+  .availability-form,
+  .submitted-availability {
+    padding: 1rem;
+  }
+
+  .timetable-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .timetable-grid:not(.is-month-view) {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-calendar-panel .timetable-grid:not(.is-month-view) {
+    min-width: 0;
+  }
+
+  .timetable-day {
+    min-height: 125px;
+  }
+
+  .team-next-step {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .time-fields,
+  .manager-availability-entry {
+    grid-template-columns: 1fr;
+  }
+
+  .teamwork-preference-row,
+  .staffing-slot-row {
+    grid-template-columns: 1fr;
+  }
+}

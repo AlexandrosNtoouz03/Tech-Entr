@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Browse hospitality jobs with contract types and hours that fit student life."
+    />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>Hospitality jobs â€” Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
+    <link rel="stylesheet" href="audiences.css" />
+    <script src="accounts.js?v=shift-swaps-1" defer></script>
+    <script src="script.js?v=menu-2" defer></script>
+  </head>
+  <body data-account-role="student">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="brand" href="index.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="personality.html">Work style</a>
+        <a href="cv-checker.html">CV checker</a>
+        <span class="account-badge" id="demo-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-demo-signout hidden>Sign out</button>
+        <a class="nav-cta" href="#available-jobs">Browse jobs <span aria-hidden="true">â†“</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="dashboard-heading section-wrap" id="available-jobs" aria-labelledby="student-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> For students looking for Horeca work</p>
+          <h1 id="student-title">Hospitality jobs<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Explore ongoing employment, compare contract types and hours, and find a role that fits around your studies.</p>
+        </div>
+        <a class="text-link dashboard-switch" href="businesses.html">Hiring for your business? <span aria-hidden="true">â†—</span></a>
+      </section>
+
+      <p class="prototype-note section-wrap" id="storage-status" role="status" aria-live="polite">
+        Sample jobs are examples. Employment listings posted from this browser appear here.
+      </p>
+
+      <section class="job-dashboard section-wrap" aria-label="Available hospitality jobs">
+        <div class="job-list-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Find your fit</p>
+              <h2>Latest jobs</h2>
+            </div>
+            <span class="panel-count" id="job-count"></span>
+          </div>
+          <div class="job-list" id="job-list" aria-label="Job listings">
+            <p class="empty-state">Enable JavaScript to browse available jobs.</p>
+          </div>
+        </div>
+
+        <aside class="job-details-panel" aria-labelledby="details-title">
+          <p class="eyebrow">A closer look</p>
+          <h2 id="details-title">About this job</h2>
+          <div class="job-details" id="job-details" aria-live="polite">
+            <p class="empty-state">Choose a job to see the employment details.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>Â© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>
+

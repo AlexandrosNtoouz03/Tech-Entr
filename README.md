@@ -1,0 +1,135 @@
+# Fieldwork
+
+A responsive hospitality employment-board demo for businesses and students. The site and its scheduling API run together in a dependency-free Node.js server.
+
+- `index.html` has manager and employee sign-in links, plus a demo job-seeker sign-in.
+- `signin.html` authenticates employee and manager accounts through Supabase Auth, or through local demo accounts when `WORKFORCE_MODE=local`. Managers approve employee work emails in the employee directory from `timesheets.html`; employees with approved emails can register themselves.
+- `timeclock.html` lets each authenticated employee start a shift, time breaks, and submit worked hours for manager approval. Rejected hours can be corrected and resubmitted.
+- Set `WORKFORCE_MODE=local` to use the standalone local MVP demo accounts and file-backed timekeeping without Supabase.
+- `timesheets.html` lets an authenticated manager review pending submissions and approve or reject them with a note.
+- `businesses.html` lets a business post ongoing employment opportunities with a contract type, weekly hours, and hourly pay.
+- `students.html` lists hospitality jobs and shows the employment details for the selected listing.
+- `employee-signin.html` redirects to the secure employee/manager sign-in page.
+- `employee.html` shows the published demo Mukaka timetable loaded from the backend, with demo shifts beginning 01 Oct 2026. Individual account time tracking is on `timeclock.html`.
+- `availability.html` lets Thomas submit unavailable dates or times linked to his Mukaka employee account; the manager view filters requests by company and shows clearly marked sample requests.
+- `employees.html` shows Thomas Watson and 20 additional Mukaka demo profiles. Five profiles have demo role eligibility spanning all built-in roles. Managers can rename employees, assign multiple schedulable roles, and add company-wide custom roles; profile data is stored in this browser. Its demo test runner exercises the 20 extra profiles and restores saved data afterward.
+- `scheduling.html` shows a weekly/monthly manager calendar, generates schedule drafts through the backend, checks role eligibility and unavailability, flags uncovered shifts, and shows every draft assignment by employee, date, time, and role before publishing. Managers can add recurring extra shifts by weekday and rank preferred coworker groups of two or more employees (1 is highest); group rankings affect assignments when members can work on the same day.
+- `shift-changes.html` is the manager-only page for employee shift-change permissions, request review, and the decision log.
+- Employees can request a shift exchange, and the selected coworker must accept it. Managers configure which employees can exchange without manager approval; automatic completion still requires both employees to be pre-authorized and the role check to pass. Other accepted requests wait for manager review, and a failed role check requires an explicit, logged manager override.
+- `personality.html` provides a local, non-scored work-preferences reflection for applicants and employees.
+- `cv-checker.html` reads PDF/DOCX text in the browser and automatically compares it with employer-posted job listings saved in that browser; job requirements do not need to be pasted.
+- `styles.css` and `audiences.css` provide shared and page-specific styling across the available viewport width with responsive gutters. Same-origin page links use a short gliding transition in supported browsers, with reduced-motion preferences respected.
+- `team.css` styles employee scheduling pages; `tools.css` styles the new employee and candidate tools.
+- `script.js` handles navigation and job listings. `team.js` loads schedules and submits generation/publish requests to the same-origin API, and handles browser-local availability requests. `employee-directory.js` handles employee names, role assignments, custom roles, and the in-page demo test runner. `scheduler.js` contains the server-side scheduling algorithm. `server.js` serves the website and API from one origin. `tools.js` handles the local work-preferences reflection, and `cv-checker.js` extracts CV text and compares listing keywords locally.
+- `accounts.js` supports the legacy demo sign-ins. `workforce-auth.js` verifies time-clock/approval sessions; `workforce-service.js` connects to Supabase, while `workforce-local-service.js` provides file-backed MVP demo accounts and time entries.
+- `supabase-schema.sql` creates the employee-directory, employee-account, and time-entry tables. Row-level security is enabled; only the server uses the Supabase secret key.
+
+This is still a showcase demo, not a production payroll or workforce service. Employee account and time-clock endpoints use Supabase when in the default mode; `WORKFORCE_MODE=local` stores demo accounts and time entries in a local JSON file instead. The older scheduling, shift-change, browser-local profile, job, and availability demo features are not fully authenticated or tenant-isolated. Do not use the whole deployment for real employee or payroll data. Demo job-seeker sign-in and the existing demo employee timetable remain separate from the new employee accounts. In Supabase mode, managers add employee names and approved work emails to the Supabase directory; employees can register only with an approved email and must confirm it before signing in. Local demo mode has no email verification. The legacy scheduling demo still uses the sample roster in `employee-catalog.js`. Supabase secret credentials must stay server-side and must never be added to browser code or committed. CV comparisons use only non-demo employer listings saved in that browser and compare selectable document text with words in each job title and description. PDF.js 6.5.438 and Mammoth 1.13.0 are loaded from pinned CDN versions to parse PDFs and DOCX files; CV documents themselves stay in the browser. Scanned PDFs without selectable text are not supported. The comparison is advisory, uses no suitability score, and does not infer that a missing keyword means a missing skill. The student page includes clearly marked sample listings, including zero-hours, fixed-hours, and min-max contract examples. Work-style answers are not scored, saved, or used to rank candidates.
+
+## Run the standalone local MVP
+
+The local mode runs without a Supabase connection. From the project folder, start it in PowerShell:
+
+```powershell
+$env:WORKFORCE_MODE = "local"
+$env:PORT = "8001"
+npm start
+```
+
+Open `http://localhost:8001/signin.html`. The default demo logins are:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Manager | `manager@fieldwork.test` | `FieldworkManager123!` |
+| Employee | `employee@fieldwork.test` | `FieldworkEmployee123!` |
+
+The manager can add employee names and emails to the local directory. Employees can register using a listed email and then sign in; local mode does not send or verify email. Employee accounts and timesheets persist in `.fieldwork-local-data.json` in the project folder. That file is ignored by Git and blocked from the website, but this mode is only for local demos: it has no email verification or production-grade account controls and must not be used for real employee or payroll records. Remove that file only if you intentionally want to reset the local demo data. You can override the default accounts with `LOCAL_DEMO_MANAGER_EMAIL`, `LOCAL_DEMO_MANAGER_PASSWORD`, `LOCAL_DEMO_EMPLOYEE_EMAIL`, and `LOCAL_DEMO_EMPLOYEE_PASSWORD`.
+
+## Set up Supabase employee accounts and time approval
+
+1. Create a Supabase project and enable email/password authentication **with email confirmation enabled**. Configure the Supabase Auth Site URL and redirect allowlist for the local/production Fieldwork URLs so confirmation links return to the app. The app creates the initial manager account from private environment variables on first startup.
+2. In the Supabase SQL Editor, run `supabase-schema.sql`. If you already ran an older version, run the updated file again to create the employee directory table.
+3. Configure these environment variables for the Node server (for Render, add them as private environment variables):
+   - `SUPABASE_URL`: project URL.
+   - `SUPABASE_PUBLISHABLE_KEY`: project publishable key (`sb_publishable_...`). The legacy `SUPABASE_ANON_KEY` is also supported.
+   - `SUPABASE_SECRET_KEY`: project secret key (`sb_secret_...`). Keep this server-side only. The legacy `SUPABASE_SERVICE_ROLE_KEY` is also supported.
+   - `MANAGER_EMAILS`: comma-separated email addresses of authorized manager users, including the first manager.
+   - `INITIAL_MANAGER_EMAIL` and `INITIAL_MANAGER_PASSWORD`: credentials used to create the first manager if that email does not exist yet. Set both only for bootstrap, then remove the password variable; startup will not reset an existing account's password.
+4. Restart the server and open `signin.html`. Sign in as the configured manager, visit `timesheets.html`, and add each employee's name and company email to the directory. Only employees listed there can register.
+5. Employees use `signin.html` (or `employee-signin.html`) to create an account with their listed work email and a password of at least 12 characters. They must confirm the email using the Supabase message, then sign in to clock in, start/end each break, and end their shift. The calculated hours exclude recorded break periods. Managers review submitted hours on `timesheets.html`; rejections require a note, and the employee can correct and resubmit.
+
+For local development in PowerShell, set the variables in the server's environment before `npm start`; do not put real keys in source files or commit them. Add the local app URL to Supabase Auth's redirect allowlist (for example, `http://localhost:8000/**`, or `http://localhost:8001/**` if using port 8001). The Render service uses Supabase Postgres for these records, so time entries survive Node process restarts. Configure Supabase Auth's password policies and manager allowlist before use.
+
+Example local environment setup. Replace every sample value with your own before running these commands; do not type angle brackets around keys or passwords.
+
+```powershell
+$env:SUPABASE_URL = "https://your-project-ref.supabase.co"
+$env:SUPABASE_PUBLISHABLE_KEY = "your-sb-publishable-key"
+$env:SUPABASE_SECRET_KEY = "your-new-sb-secret-key"
+$env:MANAGER_EMAILS = "manager@example.com"
+$env:INITIAL_MANAGER_EMAIL = "manager@example.com"
+$env:INITIAL_MANAGER_PASSWORD = "your-strong-temporary-password"
+$env:PORT = "8001"
+npm start
+```
+
+After the first successful startup, remove `INITIAL_MANAGER_PASSWORD` from the process/deployment environment and restart the service. Keep the manager email in `MANAGER_EMAILS`.
+
+## Test employee profiles
+
+On the manager's [employee directory](./employees.html), select **Run test cases** to run reversible checks against all 20 Mukaka demo profiles. The runner verifies profile editing, unique employee assignments, company-wide custom roles, and browser persistence, then restores the data that was saved before the test.
+
+For manual testing, open a demo employee's **Edit info** dialog, change the name, select one or more roles, and save. Add a role in the same dialog; it becomes available to the whole company when changes are saved. Reload the page to verify persistence, and edit another employee to confirm their name and role selections remain independent. The demo test runner reports each employee case and restores all temporary test changes when it finishes.
+
+## Test teamwork scheduling
+
+On the manager's [schedule planner](./scheduling.html), add a coworker group of two or more employees and set its priority (1 is highest). Add a recurring weekday staffing slot with roles the group can cover, then save the settings and generate a schedule for a period containing that weekday. The preview lists every assigned employee, date, time, and role; when members of a ranked group are eligible for same-day slots, the generator favors that group. Teamwork preferences and additional slots are saved in the current browser.
+
+## Test shift exchanges
+
+Run `npm test` to exercise automatic approval, manager-required approval, role-check overrides, overlap prevention, the same-day shift guard, and time-clock behavior. For a manual end-to-end test, add two employee emails to the manager's [time approval page](./timesheets.html), then register and verify each email through `signin.html`. Sign in as one employee, open the legacy [employee timetable](./employee.html), and request an exchange of same-role future shifts; use a separate browser session for the second employee to accept it. For the manager path, use shifts whose roles do not match both employees' eligible roles, accept the request as the coworker, and review it on the [shift changes page](./shift-changes.html). Approval must be blocked until the manager explicitly selects the role-check override, which is recorded in the request's decision log.
+
+## Run locally
+
+In PowerShell, switch to this project folder first, then start the Node.js web server:
+
+```powershell
+Set-Location "C:\Users\alexa\Desktop\Maastricht University\YEAR 3\ENTREPRENURSHIP\Technology\CODE_MVP"
+npm start
+```
+
+Then open [http://localhost:8000](http://localhost:8000). The page files and `/api/*` scheduling endpoints share the same origin. Keep the PowerShell window open while using the site, and stop the server with `Ctrl+C`.
+
+Run the scheduling, shift-change, and time-clock service tests with:
+
+```powershell
+npm test
+```
+
+If port `8000` is already in use, stop the old server in its terminal with `Ctrl+C`, or set another port before starting:
+
+```powershell
+$env:PORT = "8001"
+npm start
+```
+
+In that case, open [http://localhost:8001](http://localhost:8001).
+
+## Put the demo online
+
+GitHub Pages only hosts static files; it cannot run this Node.js API. To keep the website and API on the same origin, push this project to a GitHub repository and deploy it as a Node web service.
+
+From this project folder, create an empty GitHub repository, then connect and push it:
+
+```powershell
+git init
+git add .
+git commit -m "Prepare Fieldwork demo"
+git branch -M main
+git remote add origin https://github.com/<your-user>/<your-repository>.git
+git push -u origin main
+```
+
+The included `render.yaml` is a Render Blueprint. Create a Render account, connect the GitHub repository, and deploy the blueprint. Render builds and serves both the pages and `/api/*` from the same public URL. The free demo's in-memory schedule resets when its server restarts.
+
+The pages use Google Fonts when a network connection is available and fall back to sans-serif fonts otherwise.

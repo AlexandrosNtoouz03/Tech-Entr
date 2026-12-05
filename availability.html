@@ -1,0 +1,137 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Tell your hospitality manager when you are unavailable to work."
+    />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>Share your availability â€” Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
+    <link rel="stylesheet" href="team.css" />
+    <script src="accounts.js?v=shift-swaps-1" defer></script>
+    <script src="script.js?v=menu-2" defer></script>
+    <script src="team.js?v=backend-schedule-1" defer></script>
+  </head>
+  <body data-account-role="employee">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="brand" href="index.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="employee.html">My timetable</a>
+        <a aria-current="page" href="#availability-form">Set unavailability</a>
+        <span class="account-badge" id="demo-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-demo-signout hidden>Sign out</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="team-heading section-wrap" aria-labelledby="availability-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Help your manager plan ahead</p>
+          <h1 id="availability-title">Share when you're unavailable<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Add dates or times you cannot work. Your manager can review requests while preparing the schedule.</p>
+        </div>
+        <a class="text-link" href="employee.html">Back to my timetable <span aria-hidden="true">â†—</span></a>
+      </section>
+
+      <p class="prototype-note section-wrap" id="availability-status" role="status" aria-live="polite">
+        Requests are linked to your employee and company account so the right manager can review them.
+      </p>
+
+      <section class="availability-layout section-wrap">
+        <form class="availability-form" id="availability-form">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">A quick heads-up Â· <span id="employee-company-name">Your company</span></p>
+              <h2>New unavailability</h2>
+            </div>
+          </div>
+
+          <div class="availability-fields">
+            <label class="form-field">
+              <span>Your name</span>
+              <input name="employeeName" type="text" maxlength="70" autocomplete="name" placeholder="Name your manager knows" readonly required />
+            </label>
+            <input name="employeeId" type="hidden" />
+            <input name="companyId" type="hidden" />
+            <input name="companyName" type="hidden" />
+            <label class="form-field">
+              <span>Date</span>
+              <input name="date" id="unavailable-date" type="date" required />
+            </label>
+            <label class="all-day-field">
+              <input name="allDay" id="all-day" type="checkbox" />
+              <span>Unavailable all day</span>
+            </label>
+            <div class="time-fields" id="time-fields">
+              <label class="form-field">
+                <span>From</span>
+                <input name="startTime" id="unavailable-from" type="time" required />
+              </label>
+              <label class="form-field">
+                <span>Until</span>
+                <input name="endTime" id="unavailable-until" type="time" required />
+              </label>
+            </div>
+            <label class="form-field">
+              <span>Note <span class="optional-label">(optional)</span></span>
+              <textarea name="note" rows="3" maxlength="240" placeholder="Add context for your manager, if useful."></textarea>
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <p class="form-status" id="availability-form-status" role="status" aria-live="polite"></p>
+            <button class="button button-dark" type="submit">Submit unavailability <span aria-hidden="true">â†—</span></button>
+          </div>
+        </form>
+
+        <aside class="submitted-availability" aria-labelledby="submitted-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Saved in this browser</p>
+              <h2 id="submitted-title">Submitted dates</h2>
+            </div>
+            <span class="panel-count" id="availability-count"></span>
+          </div>
+          <div class="availability-list" id="availability-list" aria-live="polite">
+            <p class="empty-state">Your submitted dates will appear here.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>Â© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>
+

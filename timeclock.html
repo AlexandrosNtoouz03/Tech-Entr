@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Clock in, record breaks, and submit your shift hours for approval." />
+    <meta name="theme-color" content="#eceeed" />
+    <title>My time clock — Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="team.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="workforce.css" />
+    <script src="script.js" defer></script>
+    <script src="workforce-auth.js" defer></script>
+    <script src="timeclock.js" defer></script>
+  </head>
+  <body data-workforce-role="employee">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="timeclock.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#eceeed"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation workforce-nav" aria-label="Account navigation">
+        <a href="employee.html">Timetable &amp; shift changes</a>
+        <span class="account-badge" id="workforce-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-workforce-signout>Sign out</button>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="team-heading section-wrap" aria-labelledby="timeclock-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Your hours</p>
+          <h1 id="timeclock-title">Clock in. Work together<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Start your shift when you arrive. Record each break, then submit your hours to your manager when you finish.</p>
+        </div>
+      </section>
+      <p class="prototype-note section-wrap" id="workforce-page-status" role="status" aria-live="polite"></p>
+      <section class="workforce-panel section-wrap" aria-labelledby="shift-clock-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">On shift</p>
+            <h2 id="shift-clock-title">Quick time clock</h2>
+          </div>
+          <span class="workforce-clock" id="shift-clock" aria-live="off">--:--:--</span>
+        </div>
+        <p class="workforce-current-state" id="timeclock-state" role="status" aria-live="polite">Checking your shift…</p>
+        <div class="workforce-actions">
+          <button class="button button-dark" id="clock-in-button" type="button">Start shift</button>
+          <button class="button button-dark" id="break-start-button" type="button" hidden>Start break</button>
+          <button class="button button-dark" id="break-end-button" type="button" hidden>End break</button>
+          <button class="button button-dark" id="clock-out-button" type="button" hidden>End shift &amp; submit hours</button>
+        </div>
+        <p class="form-status" id="timeclock-action-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="workforce-panel section-wrap password-panel" id="password-panel" aria-labelledby="password-title" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Secure your account</p>
+            <h2 id="password-title">Change your temporary password</h2>
+          </div>
+        </div>
+        <p>Your manager created a temporary password. Set a private password before clocking in.</p>
+        <form id="password-change-form" class="workforce-form">
+          <label class="form-field" for="new-password">New password (at least 12 characters)
+            <input id="new-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required />
+          </label>
+          <button class="button button-dark" type="submit">Save new password</button>
+          <p class="form-status" id="password-change-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="workforce-panel section-wrap" aria-labelledby="time-entry-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Your submissions</p>
+            <h2 id="time-entry-title">Recent shifts</h2>
+          </div>
+        </div>
+        <div id="employee-time-entries" aria-live="polite">
+          <p class="empty-state">Loading your shift history…</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="timeclock.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#eceeed"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>

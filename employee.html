@@ -1,0 +1,151 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="View your hospitality work timetable by week or month."
+    />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>My timetable â€” Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=employee-timetable-2" />
+    <link rel="stylesheet" href="team.css?v=employee-timetable-2" />
+    <script src="script.js?v=menu-3" defer></script>
+    <script src="workforce-auth.js?v=employee-timetable-2" defer></script>
+    <script src="team.js?v=employee-timetable-2" defer></script>
+    <script src="shift-swap.js?v=employee-timetable-2" defer></script>
+  </head>
+  <body data-workforce-role="employee">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="brand" href="index.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a aria-current="page" href="#timetable">My timetable</a>
+        <a href="timeclock.html">Clock in / out</a>
+        <a href="availability.html">Set unavailability</a>
+        <a href="signin.html">Sign in to another account</a>
+        <a href="personality.html">Work style</a>
+        <a href="cv-checker.html">CV checker</a>
+        <span class="account-badge" id="workforce-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-workforce-signout>Sign out</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <p class="prototype-note section-wrap" id="workforce-page-status" role="status" aria-live="polite"></p>
+      <section class="team-heading section-wrap" aria-labelledby="employee-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Employee timetable Â· <span id="employee-company-name">Company</span></p>
+          <h1 id="employee-title">My work week<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">See when you are scheduled to work and plan the rest of your week with your employer.</p>
+        </div>
+        <a class="text-link" href="availability.html">Add unavailability <span aria-hidden="true">â†—</span></a>
+      </section>
+
+      <p class="prototype-note section-wrap" id="timetable-status" role="status" aria-live="polite">
+        Loading your Mukaka timetable from the same-origin scheduling serviceâ€¦
+      </p>
+
+      <section class="timetable-section section-wrap" id="timetable" aria-labelledby="timetable-title">
+        <div class="timetable-toolbar">
+          <div>
+            <p class="eyebrow">Your roster</p>
+            <h2 id="timetable-title">Timetable</h2>
+            <p class="period-label" id="period-label"></p>
+          </div>
+          <div class="timetable-actions">
+            <div class="view-switch" role="group" aria-label="Timetable view">
+              <button class="view-button" id="week-view" type="button" aria-pressed="true">Week</button>
+              <button class="view-button" id="month-view" type="button" aria-pressed="false">Month</button>
+            </div>
+            <div class="week-controls" aria-label="Navigate timetable">
+              <button class="week-button" id="previous-period" type="button" aria-label="Previous week">â†</button>
+              <button class="week-button" id="current-period" type="button">Today</button>
+              <button class="week-button" id="next-period" type="button" aria-label="Next week">â†’</button>
+            </div>
+          </div>
+        </div>
+        <div class="timetable-scroll" tabindex="0" aria-label="Timetable calendar">
+          <div class="timetable-grid" id="timetable-grid" aria-live="polite">
+            <p class="empty-state">Enable JavaScript to view your timetable.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="shift-swap-section section-wrap" id="shift-swaps" aria-labelledby="shift-swap-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Coordinate with your coworker</p>
+            <h2 id="shift-swap-title">Change a shift</h2>
+          </div>
+        </div>
+        <p>
+          Choose one of your future shifts and a coworker's shift to exchange. Your coworker must accept. Both accounts need manager pre-authorization to skip manager approval, and the role check must pass.
+        </p>
+        <form class="shift-swap-form" id="shift-swap-form">
+          <label class="form-field" for="shift-swap-own-shift">
+            Your shift
+            <select id="shift-swap-own-shift" name="requesterShiftId" required>
+              <option value="">Loading your future shiftsâ€¦</option>
+            </select>
+          </label>
+          <label class="form-field" for="shift-swap-counterparty-shift">
+            Coworker's shift
+            <select id="shift-swap-counterparty-shift" name="counterpartyShiftId" required>
+              <option value="">Loading coworker shiftsâ€¦</option>
+            </select>
+          </label>
+          <button class="button button-dark" type="submit">Send shift change request</button>
+          <p class="form-status" id="shift-swap-form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="employee-shift-swap-requests">
+          <h3>Your shift-change requests</h3>
+          <div id="employee-shift-swap-requests" aria-live="polite">
+            <p class="empty-state">Loading shift-change requestsâ€¦</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="team-next-step section-wrap">
+        <div>
+          <p class="eyebrow">Plans change</p>
+          <h2>Need time off?</h2>
+          <p>Let your manager know when you are unavailable before the next schedule is made.</p>
+        </div>
+        <a class="button button-dark" href="availability.html">Share your availability <span aria-hidden="true">â†—</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>Â© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>
+

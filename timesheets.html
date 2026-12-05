@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Manage employee logins and approve submitted shift hours." />
+    <meta name="theme-color" content="#eceeed" />
+    <title>Time approval — Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="team.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="workforce.css" />
+    <script src="script.js" defer></script>
+    <script src="workforce-auth.js" defer></script>
+    <script src="timesheets.js" defer></script>
+  </head>
+  <body data-workforce-role="manager">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="timesheets.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#eceeed"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation workforce-nav" aria-label="Account navigation">
+        <a href="employees.html">Team directory</a>
+        <span class="account-badge" id="workforce-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-workforce-signout>Sign out</button>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="team-heading section-wrap" aria-labelledby="approval-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Manager workspace</p>
+          <h1 id="approval-title">Review your team’s hours<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Create individual employee logins and approve submitted shift hours.</p>
+        </div>
+      </section>
+      <p class="prototype-note section-wrap" id="workforce-page-status" role="status" aria-live="polite"></p>
+      <section class="workforce-panel section-wrap" aria-labelledby="pending-timesheets-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Awaiting your decision</p>
+            <h2 id="pending-timesheets-title">Submitted hours</h2>
+          </div>
+          <button class="employee-role-button" id="refresh-timesheets" type="button">Refresh</button>
+        </div>
+        <div id="manager-timesheets" aria-live="polite">
+          <p class="empty-state">Loading timesheets…</p>
+        </div>
+      </section>
+      <section class="workforce-panel section-wrap" aria-labelledby="employee-accounts-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Account access</p>
+            <h2 id="employee-accounts-title">Employee logins</h2>
+          </div>
+        </div>
+        <p>Add each employee’s work email to the Supabase directory. Employees can then create their own account with that email after confirming their inbox.</p>
+        <form class="account-setup-row" id="add-employee-directory-form">
+          <input name="name" type="text" required maxlength="100" placeholder="Employee name" aria-label="New employee name" />
+          <input name="email" type="email" required maxlength="254" placeholder="Company email" autocomplete="email" aria-label="New employee company email" />
+          <button class="employee-role-button" type="submit">Add employee</button>
+        </form>
+        <div id="manager-employee-accounts" aria-live="polite">
+          <p class="empty-state">Loading employee accounts…</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="timesheets.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#eceeed"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>

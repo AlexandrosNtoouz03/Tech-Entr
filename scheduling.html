@@ -1,0 +1,225 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Prepare fair employee schedules using availability, contract hours, and staffing needs."
+    />
+    <meta name="theme-color" content="#f4f6f4" />
+    <title>Schedule planner â€” Fieldwork</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
+    <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="team.css?v=team-preferences-3" />
+    <link rel="stylesheet" href="tools.css" />
+    <script src="script.js?v=menu-2" defer></script>
+    <script src="accounts.js?v=shift-swaps-1" defer></script>
+    <script src="team.js?v=team-preferences-3" defer></script>
+  </head>
+  <body data-account-role="business">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="brand" href="index.html" aria-label="Fieldwork home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="employees.html">Employees</a>
+        <a aria-current="page" href="#schedule-calendar">Scheduling</a>
+        <a href="#team-availability">Availability</a>
+        <a href="shift-changes.html">Shift changes</a>
+        <span class="account-badge" id="demo-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-demo-signout hidden>Sign out</button>
+        <a class="nav-cta" href="businesses.html">Business dashboard <span aria-hidden="true">â†—</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="team-heading section-wrap" aria-labelledby="schedule-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Manager tools</p>
+          <h1 id="schedule-title">Schedule planner<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Prepare and review employee assignments using availability, role skills, extra staffing needs, and coworker preferences.</p>
+        </div>
+        <a class="text-link" href="employees.html">View current employees <span aria-hidden="true">â†—</span></a>
+      </section>
+
+      <p class="prototype-note section-wrap" id="schedule-status" role="status" aria-live="polite">
+        Connecting to the same-origin scheduling serviceâ€¦
+      </p>
+
+      <section class="manager-planner-layout section-wrap" id="schedule-calendar" aria-label="Schedule calendar and team availability">
+        <section class="manager-calendar-panel" aria-labelledby="manager-calendar-title">
+          <div class="timetable-toolbar">
+            <div>
+              <p class="eyebrow">Company schedule</p>
+              <h2 id="manager-calendar-title">Schedule calendar</h2>
+              <p class="period-label" id="manager-calendar-period-label"></p>
+            </div>
+            <div class="timetable-actions">
+              <div class="view-switch" role="group" aria-label="Schedule calendar view">
+                <button class="view-button" id="manager-week-view" type="button" aria-pressed="true">Week</button>
+                <button class="view-button" id="manager-month-view" type="button" aria-pressed="false">Month</button>
+              </div>
+              <div class="week-controls" aria-label="Navigate schedule calendar">
+                <button class="week-button" id="manager-previous-period" type="button" aria-label="Previous week">â†</button>
+                <button class="week-button" id="manager-current-period" type="button">Today</button>
+                <button class="week-button" id="manager-next-period" type="button" aria-label="Next week">â†’</button>
+              </div>
+            </div>
+          </div>
+          <p class="calendar-explainer">
+            The sample roster covers barista, counter, front-of-house, kitchen, and waiter / waitress roles. Sample unavailability and employee requests appear on their dates.
+          </p>
+          <div class="timetable-scroll" tabindex="0" aria-label="Schedule calendar">
+            <div class="timetable-grid" id="manager-calendar-grid" aria-live="polite">
+              <p class="empty-state">Enable JavaScript to view the schedule calendar.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="manager-availability-panel" id="team-availability" aria-labelledby="team-availability-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Plan the roster</p>
+              <h2 id="team-availability-title">Team unavailability</h2>
+            </div>
+          </div>
+          <p class="prototype-note" id="manager-availability-status" role="status" aria-live="polite">
+            Only availability requests linked to employees at Mukaka are shown here.
+          </p>
+          <div class="manager-availability-list" id="manager-availability-list" aria-live="polite">
+            <p class="empty-state">Employee unavailability requests will appear here.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="tool-panel section-wrap" id="team-scheduling-settings" aria-labelledby="team-scheduling-settings-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Teamwork and staffing</p>
+            <h2 id="team-scheduling-settings-title">Build a stronger team</h2>
+          </div>
+        </div>
+        <p>Rank preferred coworker groups of two or more employees from 1 (highest priority) to 5. Their ranking influences assignments when group members can work on the same day.</p>
+        <div class="team-scheduling-settings-grid">
+          <fieldset class="team-scheduling-setting">
+            <legend>Preferred coworker groups</legend>
+            <div class="teamwork-preference-list" id="teamwork-preference-list">
+              <p class="empty-state">Loading employee preferencesâ€¦</p>
+            </div>
+            <button class="button button-light" id="add-teamwork-group" type="button" disabled>Add preferred team</button>
+          </fieldset>
+          <fieldset class="team-scheduling-setting">
+            <legend>Additional recurring shift slots</legend>
+            <p class="tool-help">Each slot adds another role on the selected weekday for the generated period. Group rankings can then prioritize coworkers on the same day.</p>
+            <div class="staffing-slot-list" id="staffing-slot-list">
+              <p class="empty-state">Loading additional staffing slotsâ€¦</p>
+            </div>
+            <button class="button button-light" id="add-staffing-slot" type="button" disabled>Add staffing slot</button>
+          </fieldset>
+        </div>
+        <button class="button button-dark" id="save-team-scheduling-settings" type="button" disabled>Save teamwork and staffing preferences</button>
+        <p class="form-status" id="team-scheduling-settings-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="scheduler-layout section-wrap" id="schedule-settings" aria-label="Schedule settings and preview">
+        <form class="tool-panel scheduler-form">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Set the requirements</p>
+              <h2>Schedule settings</h2>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Schedule period</span>
+              <select name="period">
+                <option value="week">Weekly</option>
+                <option value="month">Monthly</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Starts on</span>
+              <input name="startDate" type="date" value="2026-10-01" min="2026-10-01" required />
+            </label>
+            <label class="form-field form-field-wide">
+              <span>Demo staffing template</span>
+              <textarea rows="4" readonly>Seven base weekly shifts cover core hospitality roles. Add recurring weekday slots above when the team needs more coverage; eligible Mukaka employees are assigned based on their saved roles, availability, and ranked coworker preferences.</textarea>
+            </label>
+          </div>
+
+          <fieldset class="scheduler-rules">
+            <legend>Scheduling rules</legend>
+            <label><input type="checkbox" checked disabled /> Respect employee unavailability</label>
+            <label><input type="checkbox" checked disabled /> Match schedulable roles to shift requirements</label>
+            <label><input type="checkbox" checked disabled /> Avoid overlapping shifts</label>
+            <label><input type="checkbox" checked disabled /> Distribute hours fairly across eligible staff</label>
+            <label><input type="checkbox" checked disabled /> Manager reviews the preview before publishing</label>
+          </fieldset>
+
+          <button class="button button-dark" type="submit">
+            Generate schedule preview <span aria-hidden="true">â†—</span>
+          </button>
+          <p class="tool-help">Generated drafts stay unpublished until a manager approves them.</p>
+        </form>
+
+        <aside class="tool-panel schedule-preview" aria-labelledby="preview-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Manager approval required</p>
+              <h2 id="preview-title">Schedule preview</h2>
+            </div>
+          </div>
+          <div class="empty-state" id="schedule-preview-empty">
+            A generated schedule will appear here for review. The planner flags shifts that could not be covered before anything is published.
+          </div>
+          <div class="schedule-draft-summary" id="schedule-draft-summary" role="status" aria-live="polite" hidden></div>
+          <section
+            class="schedule-draft-assignment-section"
+            id="schedule-draft-assignment-section"
+            aria-labelledby="schedule-draft-assignment-title"
+            hidden
+          >
+            <h3 id="schedule-draft-assignment-title">Assigned shifts</h3>
+            <div class="schedule-draft-assignments" id="schedule-draft-assignments"></div>
+          </section>
+          <button class="button button-dark" id="publish-schedule-draft" type="button" hidden>
+            Publish schedule <span aria-hidden="true">â†—</span>
+          </button>
+          <a class="text-link" href="#team-availability">Review employee unavailability <span aria-hidden="true">â†—</span></a>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v4h9v5h-9v5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>fieldwork</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>Â© <span id="current-year"></span> Fieldwork</span>
+    </footer>
+  </body>
+</html>
+
