@@ -37,10 +37,12 @@ npm start
 
 Open `http://localhost:8001/signin.html`. The default demo logins are:
 
-| Role | Email | Password |
+| Role | Username | Password |
 | --- | --- | --- |
-| Manager | `manager@fieldwork.test` | `FieldworkManager123!` |
-| Employee | `employee@fieldwork.test` | `FieldworkEmployee123!` |
+| Manager | `manager` | `123` |
+| Employee | `employee` | `123` |
+
+The usernames map to the demo accounts `manager@fieldwork.test` and `employee@fieldwork.test`, which also work as logins. These are deliberately simple demo passwords: don't use local mode with real data.
 
 The manager can add employee names and emails to the local directory. Employees can register using a listed email and then sign in; local mode does not send or verify email. Employee accounts and timesheets persist in `.fieldwork-local-data.json` in the project folder. That file is ignored by Git and blocked from the website, but this mode is only for local demos: it has no email verification or production-grade account controls and must not be used for real employee or payroll records. Remove that file only if you intentionally want to reset the local demo data. You can override the default accounts with `LOCAL_DEMO_MANAGER_EMAIL`, `LOCAL_DEMO_MANAGER_PASSWORD`, `LOCAL_DEMO_EMPLOYEE_EMAIL`, and `LOCAL_DEMO_EMPLOYEE_PASSWORD`.
 

@@ -7,9 +7,11 @@ const { COMPANY_ID, COMPANY_NAME } = require("./scheduler");
 const { calculateWorkedMinutes, WorkforceError } = require("./workforce-service");
 
 const DEMO_MANAGER_EMAIL = "manager@fieldwork.test";
-const DEMO_MANAGER_PASSWORD = "FieldworkManager123!";
+const DEMO_MANAGER_USERNAME = "manager";
+const DEMO_MANAGER_PASSWORD = "123";
 const DEMO_EMPLOYEE_EMAIL = "employee@fieldwork.test";
-const DEMO_EMPLOYEE_PASSWORD = "FieldworkEmployee123!";
+const DEMO_EMPLOYEE_USERNAME = "employee";
+const DEMO_EMPLOYEE_PASSWORD = "123";
 
 function createWorkforceLocalService({
   dataFile = path.resolve(
@@ -180,6 +182,7 @@ function createWorkforceLocalService({
           await save();
         }
       }
+      await applyDemoPasswords();
       return;
     } catch (error) {
       if (error.code !== "ENOENT") {
@@ -191,11 +194,11 @@ function createWorkforceLocalService({
     const normalizedEmployeeEmail = validateEmail(employeeEmail);
     if (
       typeof managerPassword !== "string" ||
-      managerPassword.length < 12 ||
+      managerPassword.length === 0 ||
       typeof employeePassword !== "string" ||
-      employeePassword.length < 12
+      employeePassword.length === 0
     ) {
-      throw new WorkforceError(500, "Local demo passwords must each be at least 12 characters.");
+      throw new WorkforceError(500, "Local demo passwords must not be empty.");
     }
     if (normalizedManagerEmail === normalizedEmployeeEmail) {
       throw new WorkforceError(500, "Demo manager and employee emails must be different.");
@@ -217,6 +220,38 @@ function createWorkforceLocalService({
     await save();
   }
 
+  // The two demo accounts always use the configured demo passwords, so a data
+  // file created with older passwords keeps working after they change.
+  async function applyDemoPasswords() {
+    let changed = false;
+    const demoAccounts = [
+      [state.manager.email === validateEmail(managerEmail) ? state.manager : null, managerPassword],
+      [findAccount(validateEmail(employeeEmail)), employeePassword],
+    ];
+    for (const [account, password] of demoAccounts) {
+      if (account && password && !passwordMatches(password, account)) {
+        const credentials = passwordRecord(password);
+        account.passwordSalt = credentials.salt;
+        account.passwordHash = credentials.hash;
+        changed = true;
+      }
+    }
+    if (changed) {
+      await save();
+    }
+  }
+
+  function resolveLogin(login) {
+    const normalized = login.trim().toLowerCase();
+    if (normalized === DEMO_MANAGER_USERNAME) {
+      return validateEmail(managerEmail);
+    }
+    if (normalized === DEMO_EMPLOYEE_USERNAME) {
+      return validateEmail(employeeEmail);
+    }
+    return normalized;
+  }
+
   async function signIn(email, password) {
     if (
       typeof email !== "string" ||
@@ -226,11 +261,11 @@ function createWorkforceLocalService({
       email.length > 254 ||
       password.length > 256
     ) {
-      throw new WorkforceError(400, "Enter your work email and password.");
+      throw new WorkforceError(400, "Enter your username or work email and password.");
     }
-    const account = findAccount(email.trim().toLowerCase());
+    const account = findAccount(resolveLogin(email));
     if (!account || !passwordMatches(password, account)) {
-      throw new WorkforceError(401, "Invalid email or password.");
+      throw new WorkforceError(401, "Invalid username or password.");
     }
     return sessionFor(account);
   }

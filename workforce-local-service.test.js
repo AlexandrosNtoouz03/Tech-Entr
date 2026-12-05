@@ -20,10 +20,8 @@ test("local MVP sign-in, directory registration, approval, and data persistence 
     const service = createWorkforceLocalService(serviceOptions);
     await service.initialize();
 
-    const managerSession = await service.signIn(
-      "manager@fieldwork.test",
-      "FieldworkManager123!",
-    );
+    const managerSession = await service.signIn("manager", "123");
+    assert.equal((await service.signIn("employee", "123")).identity.role, "employee");
     assert.equal(managerSession.identity.role, "manager");
     const manager = await service.authenticate(managerSession.tokens.access_token);
 
@@ -66,7 +64,8 @@ test("local MVP sign-in, directory registration, approval, and data persistence 
 
     const savedData = await fs.readFile(dataFile, "utf8");
     assert.equal(savedData.includes("a-strong-password"), false);
-    assert.equal(savedData.includes("FieldworkManager123!"), false);
+    assert.equal(savedData.includes('"123"'), false);
+    assert.equal(/"password"\s*:/.test(savedData), false);
     assert.match(savedData, /passwordHash/);
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
@@ -106,7 +105,7 @@ test("the existing local demo employee is migrated to the timetable roster witho
     await restartedService.initialize();
     const session = await restartedService.signIn(
       "employee@fieldwork.test",
-      "FieldworkEmployee123!",
+      "123",
     );
     assert.equal(session.identity.employeeId, "employee-thomas-watson");
     assert.equal(session.identity.employeeName, "Thomas Watson");
