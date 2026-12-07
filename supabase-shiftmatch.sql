@@ -26,3 +26,9 @@ create table if not exists public.app_state (
 );
 
 alter table public.app_state enable row level security;
+
+-- Newer Supabase projects don't give API roles access to tables created in SQL.
+-- The server connects with the secret key (role service_role), so grant it access.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.ab_events, public.app_state to service_role;
+grant usage, select on all sequences in schema public to service_role;
