@@ -70,12 +70,72 @@ test("managers can mark applications approved, denied or pending again", async (
   const approved = await service.updateStatus(id, { status: "approved" });
   assert.equal(approved.status, "approved");
   assert.equal((await service.list())[0].statusUpdatedAt, "2026-12-08T12:00:00.000Z");
-  await service.updateStatus(id, { status: "denied" });
+  await service.updateStatus(id, { status: "denied", reason: "position-filled" });
+  assert.equal((await service.list())[0].reason, "position-filled");
   await service.updateStatus(id, { status: "pending" });
-  assert.equal((await service.list())[0].status, "pending");
+  const reopened = (await service.list())[0];
+  assert.equal(reopened.status, "pending");
+  assert.equal(reopened.reason, null);
 
   await assert.rejects(service.updateStatus(id, { status: "hired" }), /pending, approved or denied/);
   await assert.rejects(service.updateStatus("missing-id", { status: "approved" }), (error) => error.statusCode === 404);
+});
+
+test("denying needs a reason from the list, and 'other' needs an explanation", async () => {
+  const service = createApplicationsService({ store: memoryStore() });
+  const { id } = await service.submit(application);
+  await assert.rejects(service.updateStatus(id, { status: "denied" }), /Choose a reason/);
+  await assert.rejects(service.updateStatus(id, { status: "denied", reason: "too-old" }), /Choose a reason/);
+  await assert.rejects(service.updateStatus(id, { status: "denied", reason: "other", comment: " " }), /short explanation/);
+  await assert.rejects(
+    service.updateStatus(id, { status: "denied", reason: "hours", comment: "x".repeat(301) }),
+    /300/,
+  );
+  const result = await service.updateStatus(id, {
+    status: "denied",
+    reason: "other",
+    comment: "We're closing for renovation until March.",
+  });
+  assert.equal(result.reason, "other");
+});
+
+test("applicants see only their own application, with the private code", async () => {
+  const service = createApplicationsService({ store: memoryStore() });
+  const mine = await service.submit(application);
+  const theirs = await service.submit({ ...application, name: "Someone Else", email: "else@example.com" });
+  await service.updateStatus(mine.id, { status: "denied", reason: "availability", comment: "Try again in summer!" });
+
+  const { applications } = await service.lookup({
+    applications: [
+      { id: mine.id, token: mine.accessToken },
+      { id: theirs.id, token: "wrong-code-wrong-code" },
+      { id: "missing", token: mine.accessToken },
+    ],
+  });
+  assert.equal(applications.length, 1);
+  assert.equal(applications[0].status, "denied");
+  assert.equal(applications[0].reasonText, "Your availability doesn't match the shifts we need to fill.");
+  assert.equal(applications[0].comment, "Try again in summer!");
+  for (const hidden of ["email", "name", "workStyle", "accessTokenHash", "message"]) {
+    assert.equal(hidden in applications[0], false, hidden);
+  }
+
+  // The manager's list never includes the private codes.
+  for (const entry of await service.list()) {
+    assert.equal("accessTokenHash" in entry, false);
+  }
+  await assert.rejects(service.lookup({ applications: "nope" }), /up to 50/);
+});
+
+test("every reason except 'other' has text the applicant sees", () => {
+  const { applicationReasons } = require("./application-reasons");
+  const codes = new Set();
+  for (const reason of applicationReasons) {
+    assert.ok(!codes.has(reason.code), reason.code);
+    codes.add(reason.code);
+    assert.ok(reason.label);
+    assert.ok(reason.requiresComment || reason.applicantText.endsWith("."), reason.code);
+  }
 });
 
 test("applications saved before statuses existed are listed as pending", async () => {

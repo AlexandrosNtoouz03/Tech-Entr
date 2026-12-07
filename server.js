@@ -95,6 +95,7 @@ let workforceService = USE_SUPABASE_AUTH
 const sharedStateService = createSharedStateService({ store: appStateStore });
 const applicationsService = createApplicationsService({ store: appStateStore });
 const applicationRequestLog = new Map();
+const applicationLookupLog = new Map();
 const maximumSharedStateRequestBytes = 1024 * 1024;
 const cvAiService = createCvAiService();
 const abTestService = createAbTestService();
@@ -733,6 +734,15 @@ async function handleApplicationsRequest(request, response, pathname) {
     sendJson(response, 201, await applicationsService.submit(await readJsonBody(request)));
     return;
   }
+  if (request.method === "POST" && pathname === "/api/applications/lookup") {
+    requireSameOrigin(request);
+    if (!allowRequest(request, applicationLookupLog, 10 * 60 * 1000, 120)) {
+      sendError(response, 429, "Too many checks from this device. Wait a few minutes and try again.");
+      return;
+    }
+    sendJson(response, 200, await applicationsService.lookup(await readJsonBody(request)));
+    return;
+  }
   if (request.method === "GET" && pathname === "/api/manager/applications") {
     await requireWorkforceRole(request, response, ["manager"]);
     sendJson(response, 200, { applications: await applicationsService.list() });
@@ -820,6 +830,7 @@ const server = http.createServer((request, response) => {
 
   if (
     requestUrl.pathname === "/api/applications" ||
+    requestUrl.pathname === "/api/applications/lookup" ||
     requestUrl.pathname === "/api/manager/applications" ||
     requestUrl.pathname.startsWith("/api/manager/applications/")
   ) {

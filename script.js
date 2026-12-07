@@ -357,6 +357,20 @@ function createFormField(labelText, name, type, options = {}) {
   return label;
 }
 
+const myApplicationsKey = "shiftmatch-my-applications-v1";
+
+// Remembers the applicant's applications (id + private code) on this device only.
+function rememberApplication(id, token) {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(myApplicationsKey)) || [];
+    const list = Array.isArray(saved) ? saved.filter((entry) => entry && entry.id !== id) : [];
+    list.push({ id, token });
+    window.localStorage.setItem(myApplicationsKey, JSON.stringify(list.slice(-50)));
+  } catch (error) {
+    console.error("Could not remember the application on this device.", error);
+  }
+}
+
 function renderApplySection(card, job) {
   const toggle = createTextElement("button", "button button-dark", "Apply with my profile ");
   toggle.type = "button";
@@ -444,14 +458,27 @@ function renderApplySection(card, job) {
       if (!response.ok) {
         throw new Error(result.error || "Your application could not be sent. Try again.");
       }
-      form.replaceChildren(
-        createTextElement("h4", "", "Application sent"),
-        createTextElement(
-          "p",
-          "apply-note",
-          `${hiringManager(job)} can now see your application. If it's a fit, you'll be invited to a trial shift.`,
-        ),
+      rememberApplication(result.id, result.accessToken);
+      const trackLink = document.createElement("a");
+      trackLink.href = "my-applications.html";
+      trackLink.textContent = "See its status in My applications";
+      const privateLink = `${window.location.origin}/my-applications.html#${result.id}.${result.accessToken}`;
+      const copyNote = createTextElement(
+        "p",
+        "apply-note",
+        "To check from another device, keep this private link: ",
       );
+      const privateAnchor = document.createElement("a");
+      privateAnchor.href = privateLink;
+      privateAnchor.textContent = "private status link";
+      copyNote.append(privateAnchor);
+      const sentNote = createTextElement(
+        "p",
+        "apply-note",
+        `${hiringManager(job)} can now see your application and will approve or decline it. `,
+      );
+      sentNote.append(trackLink, document.createTextNode("."));
+      form.replaceChildren(createTextElement("h4", "", "Application sent"), sentNote, copyNote);
       toggle.hidden = true;
     } catch (error) {
       status.textContent =

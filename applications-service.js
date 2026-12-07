@@ -4,10 +4,13 @@
 // "applications" (Supabase when configured), and only readable by a signed-in manager.
 
 const crypto = require("node:crypto");
+const { applicationReasons } = require("./application-reasons");
 
 const STORE_KEY = "applications";
 const STATUSES = ["pending", "approved", "denied"];
 const MAXIMUM_APPLICATIONS = 2000;
+const MAXIMUM_COMMENT = 300;
+const MAXIMUM_LOOKUPS = 50;
 const WORK_STYLE_OPTIONS = {
   pace: ["busy", "steady", "varied"],
   setting: ["guest-facing", "behind-scenes", "both"],
@@ -77,6 +80,58 @@ function validateApplication(body) {
   };
 }
 
+function hashToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function tokenMatches(token, expectedHash) {
+  if (typeof token !== "string" || typeof expectedHash !== "string" || token.length > 200) {
+    return false;
+  }
+  const actual = Buffer.from(hashToken(token), "hex");
+  const expected = Buffer.from(expectedHash, "hex");
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+// What the manager sends when changing a status. Denying needs a reason from the list.
+function validateDecision(body) {
+  const status = body?.status;
+  if (!STATUSES.includes(status)) {
+    throw new ApplicationError(400, "Status must be pending, approved or denied.");
+  }
+  const comment = text(body.comment, { field: "the comment", maximum: MAXIMUM_COMMENT });
+  if (status === "pending") {
+    return { status, reason: null, comment: "" };
+  }
+  if (status === "approved") {
+    return { status, reason: null, comment };
+  }
+  const reason = applicationReasons.find((entry) => entry.code === body.reason);
+  if (!reason) {
+    throw new ApplicationError(400, "Choose a reason for denying the application.");
+  }
+  if (reason.requiresComment && comment.length < 5) {
+    throw new ApplicationError(400, "Write a short explanation for the applicant.");
+  }
+  return { status, reason: reason.code, comment };
+}
+
+// The applicant's own view: no other applicants' data and no work-style comparison.
+function applicantView(application) {
+  const reason = applicationReasons.find((entry) => entry.code === application.reason);
+  return {
+    id: application.id,
+    jobTitle: application.jobTitle,
+    business: application.business,
+    manager: application.manager,
+    createdAt: application.createdAt,
+    status: STATUSES.includes(application.status) ? application.status : "pending",
+    statusUpdatedAt: application.statusUpdatedAt || null,
+    reasonText: application.status === "denied" && reason ? reason.applicantText : "",
+    comment: application.status === "pending" ? "" : application.comment || "",
+  };
+}
+
 function createApplicationsService({ store, now = () => new Date() }) {
   let queue = Promise.resolve();
 
@@ -87,10 +142,13 @@ function createApplicationsService({ store, now = () => new Date() }) {
 
   // Applications are read-modify-written, so run submissions one at a time.
   function submit(body) {
+    // A private code lets the applicant check their status later without an account.
+    const accessToken = crypto.randomBytes(24).toString("base64url");
     const application = {
       id: crypto.randomUUID(),
       ...validateApplication(body),
       status: "pending",
+      accessTokenHash: hashToken(accessToken),
       createdAt: now().toISOString(),
     };
     const run = queue.then(async () => {
@@ -100,7 +158,7 @@ function createApplicationsService({ store, now = () => new Date() }) {
       }
       applications.push(application);
       await store.set(STORE_KEY, applications);
-      return { id: application.id, createdAt: application.createdAt };
+      return { id: application.id, createdAt: application.createdAt, accessToken };
     });
     queue = run.catch(() => {});
     return run;
@@ -109,16 +167,18 @@ function createApplicationsService({ store, now = () => new Date() }) {
   async function list() {
     // Oldest first: the order people applied in, never sorted by fit.
     // Applications saved before statuses existed count as pending.
-    return (await load()).map((application) => ({
+    return (await load()).map(({ accessTokenHash, ...application }) => ({
       ...application,
       status: STATUSES.includes(application.status) ? application.status : "pending",
     }));
   }
 
   function updateStatus(id, body) {
-    const status = body?.status;
-    if (!STATUSES.includes(status)) {
-      return Promise.reject(new ApplicationError(400, "Status must be pending, approved or denied."));
+    let decision;
+    try {
+      decision = validateDecision(body);
+    } catch (error) {
+      return Promise.reject(error);
     }
     const run = queue.then(async () => {
       const applications = await load();
@@ -126,16 +186,38 @@ function createApplicationsService({ store, now = () => new Date() }) {
       if (!application) {
         throw new ApplicationError(404, "That application no longer exists.");
       }
-      application.status = status;
-      application.statusUpdatedAt = now().toISOString();
+      Object.assign(application, decision, { statusUpdatedAt: now().toISOString() });
       await store.set(STORE_KEY, applications);
-      return { id, status, statusUpdatedAt: application.statusUpdatedAt };
+      return {
+        id,
+        status: application.status,
+        reason: application.reason,
+        comment: application.comment,
+        statusUpdatedAt: application.statusUpdatedAt,
+      };
     });
     queue = run.catch(() => {});
     return run;
   }
 
-  return { submit, list, updateStatus };
+  // Applicants check their own applications with the id and private code they got when applying.
+  async function lookup(body) {
+    const requests = body?.applications;
+    if (!Array.isArray(requests) || requests.length > MAXIMUM_LOOKUPS) {
+      throw new ApplicationError(400, `Send up to ${MAXIMUM_LOOKUPS} applications to look up.`);
+    }
+    const applications = await load();
+    const found = [];
+    for (const request of requests) {
+      const application = applications.find((entry) => entry.id === request?.id);
+      if (application && tokenMatches(request.token, application.accessTokenHash)) {
+        found.push(applicantView(application));
+      }
+    }
+    return { applications: found };
+  }
+
+  return { submit, list, updateStatus, lookup };
 }
 
 module.exports = { ApplicationError, STATUSES, WORK_STYLE_OPTIONS, createApplicationsService, validateApplication };

@@ -41,7 +41,7 @@ function formatDateTime(value) {
   return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
 
-async function setApplicationStatus(application, status, card) {
+async function setApplicationStatus(application, status, card, extra = {}) {
   card.querySelectorAll("button").forEach((button) => {
     button.disabled = true;
   });
@@ -51,13 +51,15 @@ async function setApplicationStatus(application, status, card) {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, ...extra }),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       throw new Error(result.error || "The status could not be changed.");
     }
     application.status = result.status;
+    application.reason = result.reason;
+    application.comment = result.comment;
     application.statusUpdatedAt = result.statusUpdatedAt;
     renderApplicants();
   } catch (error) {
@@ -68,6 +70,90 @@ async function setApplicationStatus(application, status, card) {
       button.disabled = false;
     });
   }
+}
+
+function reasonFor(code) {
+  return typeof applicationReasons !== "undefined"
+    ? applicationReasons.find((reason) => reason.code === code)
+    : null;
+}
+
+// Denying needs a reason from the list; the applicant sees the reason and any comment.
+function openDenyForm(application, card, actions) {
+  if (card.querySelector(".deny-form")) {
+    return;
+  }
+  const form = applicantText("form", "deny-form", "");
+  form.append(applicantText("h5", "", `Decline ${application.name}`));
+  form.append(
+    applicantText(
+      "p",
+      "role-style-help",
+      `${application.name} will see the reason and your comment in My applications. Keep it about the job.`,
+    ),
+  );
+
+  const reasonField = applicantText("label", "form-field", "");
+  reasonField.append(applicantText("span", "", "Reason"));
+  const select = document.createElement("select");
+  select.name = "reason";
+  select.required = true;
+  const placeholder = applicantText("option", "", "Choose a reason");
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.append(placeholder);
+  for (const reason of applicationReasons) {
+    const option = applicantText("option", "", reason.label);
+    option.value = reason.code;
+    select.append(option);
+  }
+  reasonField.append(select);
+  const hint = applicantText("p", "deny-hint", "");
+
+  const commentField = applicantText("label", "form-field", "");
+  const commentLabel = applicantText("span", "", "Comment for the applicant (optional)");
+  const comment = document.createElement("textarea");
+  comment.name = "comment";
+  comment.rows = 2;
+  comment.maxLength = 300;
+  commentField.append(commentLabel, comment);
+
+  select.addEventListener("change", () => {
+    const reason = reasonFor(select.value);
+    hint.textContent = reason
+      ? [reason.applicantText && `They'll see: "${reason.applicantText}"`, reason.managerHint].filter(Boolean).join(" ")
+      : "";
+    comment.required = Boolean(reason?.requiresComment);
+    comment.minLength = reason?.requiresComment ? 5 : 0;
+    commentLabel.textContent = reason?.requiresComment
+      ? "Explanation for the applicant (required)"
+      : "Comment for the applicant (optional)";
+  });
+
+  const buttons = applicantText("div", "applicant-actions", "");
+  const confirm = applicantText("button", "status-button status-button-denied", "Decline application");
+  confirm.type = "submit";
+  const cancel = applicantText("button", "status-button", "Cancel");
+  cancel.type = "button";
+  cancel.addEventListener("click", () => {
+    form.remove();
+    actions.hidden = false;
+  });
+  buttons.append(confirm, cancel);
+  form.append(reasonField, hint, commentField, buttons);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) {
+      return;
+    }
+    setApplicationStatus(application, "denied", card, { reason: select.value, comment: comment.value });
+  });
+
+  actions.hidden = true;
+  actions.after(form);
+  select.focus();
 }
 
 function renderApplicant(application) {
@@ -98,6 +184,21 @@ function renderApplicant(application) {
 
   if (application.message) {
     card.append(applicantText("p", "applicant-message", application.message));
+  }
+
+  if (application.status === "denied") {
+    const reason = reasonFor(application.reason);
+    const decision = applicantText("p", "decision-reason", "");
+    decision.append(
+      applicantText("strong", "", "Reason given: "),
+      document.createTextNode(reason ? reason.label : "No reason recorded"),
+    );
+    card.append(decision);
+  }
+  if (application.status !== "pending" && application.comment) {
+    const note = applicantText("p", "decision-reason", "");
+    note.append(applicantText("strong", "", "Your comment: "), document.createTextNode(application.comment));
+    card.append(note);
   }
 
   const comparison =
@@ -132,7 +233,11 @@ function renderApplicant(application) {
   for (const [status, label] of statusActions[application.status]) {
     const button = applicantText("button", `status-button status-button-${status}`, label);
     button.type = "button";
-    button.addEventListener("click", () => setApplicationStatus(application, status, card));
+    button.addEventListener("click", () =>
+      status === "denied"
+        ? openDenyForm(application, card, actions)
+        : setApplicationStatus(application, status, card),
+    );
     actions.append(button);
   }
   card.append(actions);

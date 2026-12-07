@@ -352,3 +352,44 @@
 .applicant-status-message:empty {
   display: none;
 }
+
+/* Decline form and decision reasons. */
+
+.deny-form {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.deny-form h5 {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.deny-form .role-style-help,
+.deny-hint {
+  margin: 0;
+}
+
+.deny-hint {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.deny-hint:empty {
+  display: none;
+}
+
+.decision-reason {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.applicant-actions[hidden] {
+  display: none;
+}
