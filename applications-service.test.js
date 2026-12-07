@@ -61,6 +61,30 @@ test("applications are stored and listed in the order people applied", async () 
   assert.equal(store.data.get("applications").length, 2);
 });
 
+test("managers can mark applications approved, denied or pending again", async () => {
+  const store = memoryStore();
+  const service = createApplicationsService({ store, now: () => new Date("2026-12-08T12:00:00Z") });
+  const { id } = await service.submit(application);
+  assert.equal((await service.list())[0].status, "pending");
+
+  const approved = await service.updateStatus(id, { status: "approved" });
+  assert.equal(approved.status, "approved");
+  assert.equal((await service.list())[0].statusUpdatedAt, "2026-12-08T12:00:00.000Z");
+  await service.updateStatus(id, { status: "denied" });
+  await service.updateStatus(id, { status: "pending" });
+  assert.equal((await service.list())[0].status, "pending");
+
+  await assert.rejects(service.updateStatus(id, { status: "hired" }), /pending, approved or denied/);
+  await assert.rejects(service.updateStatus("missing-id", { status: "approved" }), (error) => error.statusCode === 404);
+});
+
+test("applications saved before statuses existed are listed as pending", async () => {
+  const store = memoryStore();
+  await store.set("applications", [{ id: "old-1", name: "Old", jobId: "j", jobTitle: "Job", createdAt: "2026-12-07T10:00:00Z" }]);
+  const service = createApplicationsService({ store });
+  assert.equal((await service.list())[0].status, "pending");
+});
+
 test("work-style.js compares a role and a person question by question", () => {
   const storage = new Map();
   const context = vm.createContext({

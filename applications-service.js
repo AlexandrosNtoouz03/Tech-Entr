@@ -6,6 +6,7 @@
 const crypto = require("node:crypto");
 
 const STORE_KEY = "applications";
+const STATUSES = ["pending", "approved", "denied"];
 const MAXIMUM_APPLICATIONS = 2000;
 const WORK_STYLE_OPTIONS = {
   pace: ["busy", "steady", "varied"],
@@ -89,6 +90,7 @@ function createApplicationsService({ store, now = () => new Date() }) {
     const application = {
       id: crypto.randomUUID(),
       ...validateApplication(body),
+      status: "pending",
       createdAt: now().toISOString(),
     };
     const run = queue.then(async () => {
@@ -106,10 +108,34 @@ function createApplicationsService({ store, now = () => new Date() }) {
 
   async function list() {
     // Oldest first: the order people applied in, never sorted by fit.
-    return load();
+    // Applications saved before statuses existed count as pending.
+    return (await load()).map((application) => ({
+      ...application,
+      status: STATUSES.includes(application.status) ? application.status : "pending",
+    }));
   }
 
-  return { submit, list };
+  function updateStatus(id, body) {
+    const status = body?.status;
+    if (!STATUSES.includes(status)) {
+      return Promise.reject(new ApplicationError(400, "Status must be pending, approved or denied."));
+    }
+    const run = queue.then(async () => {
+      const applications = await load();
+      const application = applications.find((entry) => entry.id === id);
+      if (!application) {
+        throw new ApplicationError(404, "That application no longer exists.");
+      }
+      application.status = status;
+      application.statusUpdatedAt = now().toISOString();
+      await store.set(STORE_KEY, applications);
+      return { id, status, statusUpdatedAt: application.statusUpdatedAt };
+    });
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  return { submit, list, updateStatus };
 }
 
-module.exports = { ApplicationError, WORK_STYLE_OPTIONS, createApplicationsService, validateApplication };
+module.exports = { ApplicationError, STATUSES, WORK_STYLE_OPTIONS, createApplicationsService, validateApplication };

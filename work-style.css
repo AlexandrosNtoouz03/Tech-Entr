@@ -261,3 +261,94 @@
     color: var(--muted);
   }
 }
+
+/* Application status: filters, badges and actions. */
+
+.applicant-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.applicant-filter,
+.status-button {
+  min-height: 34px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fffefa;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 0.72rem var(--font-body);
+}
+
+.applicant-filter:hover,
+.status-button:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.applicant-filter[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.status-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.status-badge {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--line);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-pending {
+  border-color: #d9bd52;
+  background: var(--yellow-soft);
+  color: #5c4a07;
+}
+
+.status-approved {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.status-denied {
+  background: #fff;
+  color: var(--muted);
+}
+
+.applicant-denied {
+  opacity: 0.75;
+}
+
+.applicant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.applicant-actions .applicant-invite {
+  margin-top: 0;
+}
+
+.applicant-status-message {
+  margin: 0;
+  color: #8a2b1a;
+  font-size: 0.7rem;
+}
+
+.applicant-status-message:empty {
+  display: none;
+}

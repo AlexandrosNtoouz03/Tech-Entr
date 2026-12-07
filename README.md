@@ -108,6 +108,7 @@ Added after the interviews: an owner wanted to see applicants' personality and t
 - Job seekers answer the same questions on `personality.html`. The answers are saved only on their device (`work-style.js`), and each job then shows a question-by-question comparison (match / partly / different) on `students.html`.
 - "Apply with my profile" sends the name, email, optional message and, if the applicant ticks the box, their work-style answers (`POST /api/applications`, `applications-service.js`). Applications are stored in the app-state store (Supabase when configured).
 - Only a signed-in manager can read applications (`GET /api/manager/applications`). They appear on `businesses.html` under Applicants, grouped by job in the order people applied, with the comparison and an "Invite to a trial shift" email link.
+- The manager marks each application pending (the default), approved or denied (`POST /api/manager/applications/<id>/status`) and filters the list with Pending / Approved / Denied / All tabs that show counts. Statuses are saved, so the list stays organised across devices and restarts.
 
 The comparison is not a score, does not rank or filter applicants, and uses only job-related preferences the applicant chose to share, never protected characteristics. A person makes every decision. This keeps the feature on the safer side of the EU AI Act, where AI systems that screen or rank job candidates are high-risk.
 

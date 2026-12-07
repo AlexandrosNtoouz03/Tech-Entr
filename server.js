@@ -738,6 +738,13 @@ async function handleApplicationsRequest(request, response, pathname) {
     sendJson(response, 200, { applications: await applicationsService.list() });
     return;
   }
+  const statusMatch = pathname.match(/^\/api\/manager\/applications\/([A-Za-z0-9-]{1,64})\/status$/);
+  if (request.method === "POST" && statusMatch) {
+    requireSameOrigin(request);
+    await requireWorkforceRole(request, response, ["manager"]);
+    sendJson(response, 200, await applicationsService.updateStatus(statusMatch[1], await readJsonBody(request)));
+    return;
+  }
   sendError(response, 404, "Not found.");
 }
 
@@ -811,7 +818,11 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (requestUrl.pathname === "/api/applications" || requestUrl.pathname === "/api/manager/applications") {
+  if (
+    requestUrl.pathname === "/api/applications" ||
+    requestUrl.pathname === "/api/manager/applications" ||
+    requestUrl.pathname.startsWith("/api/manager/applications/")
+  ) {
     handleApplicationsRequest(request, response, requestUrl.pathname).catch((error) => {
       if (error instanceof ApplicationError || error instanceof WorkforceError || error.statusCode) {
         if (error.statusCode >= 500) {
