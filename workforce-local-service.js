@@ -22,11 +22,36 @@ function createWorkforceLocalService({
   managerPassword = process.env.LOCAL_DEMO_MANAGER_PASSWORD || DEMO_MANAGER_PASSWORD,
   employeeEmail = process.env.LOCAL_DEMO_EMPLOYEE_EMAIL || DEMO_EMPLOYEE_EMAIL,
   employeePassword = process.env.LOCAL_DEMO_EMPLOYEE_PASSWORD || DEMO_EMPLOYEE_PASSWORD,
+  // Where the accounts, directory and time entries are kept. Defaults to a JSON file;
+  // the server passes a Supabase-backed storage when Supabase is configured.
+  storage = null,
   now = () => new Date(),
 } = {}) {
   const sessions = new Map();
   let state;
   let writeQueue = Promise.resolve();
+  const dataStorage = storage || {
+    kind: "local-file",
+    async load() {
+      try {
+        return JSON.parse(await fs.readFile(dataFile, "utf8"));
+      } catch (error) {
+        if (error.code === "ENOENT") {
+          return null;
+        }
+        throw error;
+      }
+    },
+    async save(value) {
+      await fs.mkdir(path.dirname(dataFile), { recursive: true });
+      const temporaryPath = `${dataFile}.${crypto.randomUUID()}.tmp`;
+      await fs.writeFile(temporaryPath, JSON.stringify(value, null, 2), {
+        encoding: "utf8",
+        mode: 0o600,
+      });
+      await fs.rename(temporaryPath, dataFile);
+    },
+  };
 
   function passwordRecord(password) {
     const salt = crypto.randomBytes(16).toString("hex");
@@ -45,14 +70,10 @@ function createWorkforceLocalService({
   }
 
   async function save() {
-    const serialized = JSON.stringify(state, null, 2);
-    writeQueue = writeQueue.then(async () => {
-      await fs.mkdir(path.dirname(dataFile), { recursive: true });
-      const temporaryPath = `${dataFile}.${crypto.randomUUID()}.tmp`;
-      await fs.writeFile(temporaryPath, serialized, { encoding: "utf8", mode: 0o600 });
-      await fs.rename(temporaryPath, dataFile);
-    });
-    await writeQueue;
+    const snapshot = clone(state);
+    const write = writeQueue.then(() => dataStorage.save(snapshot));
+    writeQueue = write.catch(() => {});
+    await write;
   }
 
   function createAccount(email, password, employee) {
@@ -136,8 +157,9 @@ function createWorkforceLocalService({
   }
 
   async function initialize() {
-    try {
-      state = JSON.parse(await fs.readFile(dataFile, "utf8"));
+    const stored = await dataStorage.load();
+    if (stored !== null && stored !== undefined) {
+      state = stored;
       if (
         !state ||
         typeof state !== "object" ||
@@ -184,10 +206,6 @@ function createWorkforceLocalService({
       }
       await applyDemoPasswords();
       return;
-    } catch (error) {
-      if (error.code !== "ENOENT") {
-        throw error;
-      }
     }
 
     const normalizedManagerEmail = validateEmail(managerEmail);
@@ -604,6 +622,7 @@ function createWorkforceLocalService({
     initialize,
     isConfigured: true,
     isLocal: true,
+    storageKind: dataStorage.kind || "custom",
     listEmployees,
     listTimeEntries,
     mode: "local",

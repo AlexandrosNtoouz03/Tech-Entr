@@ -86,7 +86,19 @@ The home page randomly shows each visitor one of two versions of the job seeker 
 
 Results, a chi-square test and a CSV download of every event are at `/ab-results.html`. Preview a version without it being counted with `index.html?variant=A` or `index.html?variant=B`.
 
-Events are saved in Supabase when `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set (this is separate from the employee accounts, which stay in local mode). To set it up, run `supabase-ab-test.sql` once in the Supabase SQL Editor, then add the two variables to the server's environment (on Render: Environment → Add environment variable). Without them, events go to `.shiftmatch-ab-events.json` on the server, which Render's free plan can wipe on a restart.
+Events are saved in Supabase when it is set up (see below). Without it, events go to `.shiftmatch-ab-events.json` on the server, which Render's free plan can wipe on a restart.
+
+## Save data in Supabase
+
+With `SUPABASE_URL` and `SUPABASE_SECRET_KEY` set, the server saves everything that must survive restarts in Supabase:
+
+- the demo accounts, employee directory, clock-ins and timesheets (logins stay `manager`/`123` and `employee`/`123`);
+- data the pages share between devices: posted jobs, employee availability, employee roles and team scheduling settings;
+- the home page A/B test events.
+
+To set it up, run `supabase-shiftmatch.sql` once in the Supabase SQL Editor, then add the two variables to the server's environment (on Render: your service → Environment). The startup log says where data is being saved. Without the variables, everything is saved in local files instead (`.fieldwork-local-data.json`, `.shiftmatch-app-state.json`, `.shiftmatch-ab-events.json`).
+
+Shared page data works by putting the latest values into every page the server sends and saving each change back (`shared-state.js`). The last save wins, so two people editing the same list at the same moment can overwrite each other. Generated schedules and shift swaps are still kept in server memory and reset when the server restarts.
 
 ## Test employee profiles
 

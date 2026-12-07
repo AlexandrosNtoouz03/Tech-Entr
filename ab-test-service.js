@@ -1,7 +1,7 @@
 "use strict";
 
 // A/B test on the home page's job seeker card.
-// Events are stored in Supabase (table public.ab_events, see supabase-ab-test.sql)
+// Events are stored in Supabase (table public.ab_events, see supabase-shiftmatch.sql)
 // when SUPABASE_URL and SUPABASE_SECRET_KEY are set, otherwise in a local JSON file.
 
 const crypto = require("node:crypto");

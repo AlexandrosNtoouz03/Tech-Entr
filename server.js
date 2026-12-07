@@ -16,6 +16,8 @@ const { WorkforceError, createWorkforceService } = require("./workforce-service"
 const { createWorkforceLocalService } = require("./workforce-local-service");
 const { CvFeedbackError, createCvAiService } = require("./cv-ai-service");
 const { AbTestError, createAbTestService } = require("./ab-test-service");
+const { createAppStateStore } = require("./app-state-store");
+const { SharedStateError, createSharedStateService } = require("./shared-state-service");
 
 const rootDirectory = __dirname;
 const maximumRequestBytes = 64 * 1024;
@@ -44,7 +46,11 @@ const blockedStaticFiles = new Set([
   "cv-ai-service.test.js",
   "ab-test-service.js",
   "ab-test-service.test.js",
-  "supabase-ab-test.sql",
+  "supabase-shiftmatch.sql",
+  "app-state-store.js",
+  "app-state-store.test.js",
+  "shared-state-service.js",
+  "shared-state-service.test.js",
   "employee-catalog.js",
   "supabase-schema.sql",
   ".fieldwork-local-data.json",
@@ -61,12 +67,30 @@ const today = new Date().toISOString().slice(0, 10);
 let publishedSchedule = createDemoSchedule(today);
 let latestDraft = null;
 const shiftSwapService = new ShiftSwapService(publishedSchedule);
-// Local-only for now: accounts and time entries are stored in .fieldwork-local-data.json.
-// The Supabase integration (workforce-service.js) is kept; set this to true to switch back to it.
-const USE_SUPABASE = false;
-const workforceService = USE_SUPABASE
+// Accounts use the simple demo logins (workforce-local-service.js). Their data is saved in
+// Supabase's app_state table when SUPABASE_URL and SUPABASE_SECRET_KEY are set, otherwise in
+// .fieldwork-local-data.json. The full Supabase Auth integration (workforce-service.js) is kept;
+// set this to true to switch to real Supabase accounts with email confirmation instead.
+const USE_SUPABASE_AUTH = false;
+const appStateStore = createAppStateStore();
+function createDemoWorkforceService(store) {
+  return createWorkforceLocalService(
+    store?.kind === "supabase"
+      ? {
+          storage: {
+            kind: "supabase",
+            load: () => store.get("workforce"),
+            save: (value) => store.set("workforce", value),
+          },
+        }
+      : {},
+  );
+}
+let workforceService = USE_SUPABASE_AUTH
   ? createWorkforceService()
-  : createWorkforceLocalService();
+  : createDemoWorkforceService(appStateStore);
+const sharedStateService = createSharedStateService({ store: appStateStore });
+const maximumSharedStateRequestBytes = 1024 * 1024;
 const cvAiService = createCvAiService();
 const abTestService = createAbTestService();
 const accessCookieName = "fieldwork_access";
@@ -635,6 +659,28 @@ function serveStaticFile(request, response, pathname) {
       return;
     }
 
+    if (extension === ".html") {
+      fs.readFile(filePath, "utf8", (readError, html) => {
+        if (readError) {
+          console.error("Static file read failed.", readError);
+          response.writeHead(500);
+          response.end("Server error");
+          return;
+        }
+        // Put the shared data at the start of <head> so it is in localStorage before page scripts run.
+        const page = html.replace(/<head(\s[^>]*)?>/i, (tag) => `${tag}${sharedStateService.headScripts()}`);
+        const body = Buffer.from(page, "utf8");
+        response.writeHead(200, {
+          "Cache-Control": "no-store",
+          "Content-Length": body.length,
+          "Content-Type": contentType,
+          "X-Content-Type-Options": "nosniff",
+        });
+        response.end(request.method === "HEAD" ? undefined : body);
+      });
+      return;
+    }
+
     response.writeHead(200, {
       "Cache-Control": "no-cache",
       "Content-Length": stats.size,
@@ -670,6 +716,13 @@ function allowRequest(request, log, windowMs, maximumRequests) {
 
 function allowCvFeedbackRequest(request) {
   return allowRequest(request, cvFeedbackRequestLog, cvFeedbackWindowMs, cvFeedbackRequestsPerWindow);
+}
+
+async function handleSharedStateRequest(request, response) {
+  requireSameOrigin(request);
+  await sharedStateService.update(await readJsonBody(request, maximumSharedStateRequestBytes));
+  response.writeHead(204, { "Cache-Control": "no-store" });
+  response.end();
 }
 
 async function handleAbTestRequest(request, response, pathname) {
@@ -735,6 +788,21 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if (request.method === "POST" && requestUrl.pathname === "/api/shared-state") {
+    handleSharedStateRequest(request, response).catch((error) => {
+      if (error instanceof SharedStateError || error instanceof WorkforceError || error.statusCode) {
+        if (error.statusCode >= 500) {
+          console.error("Shared data could not be saved.", error.message);
+        }
+        sendError(response, error.statusCode ?? 400, error.message);
+        return;
+      }
+      console.error("Shared data request failed.", error);
+      sendError(response, 500, "The shared data could not be saved.");
+    });
+    return;
+  }
+
   if (requestUrl.pathname.startsWith("/api/ab/")) {
     handleAbTestRequest(request, response, requestUrl.pathname).catch((error) => {
       if (error instanceof AbTestError || error instanceof WorkforceError || error.statusCode) {
@@ -788,10 +856,33 @@ async function startServer() {
       ? "A/B test events are saved in Supabase."
       : "A/B test events are saved in a local file (.shiftmatch-ab-events.json). Set SUPABASE_URL and SUPABASE_SECRET_KEY to save them in Supabase.",
   );
+  console.log(
+    appStateStore.kind === "supabase"
+      ? "Demo accounts, timesheets and shared page data are saved in Supabase."
+      : "Demo accounts, timesheets and shared page data are saved in local files. Set SUPABASE_URL and SUPABASE_SECRET_KEY to save them in Supabase.",
+  );
+  try {
+    await sharedStateService.initialize();
+  } catch (error) {
+    console.error(
+      `Shared page data could not be loaded, so pages start without it. Did you run supabase-shiftmatch.sql? ${error.message}`,
+    );
+  }
   if (workforceService.isLocal) {
-    await workforceService.initialize();
+    try {
+      await workforceService.initialize();
+    } catch (error) {
+      if (workforceService.storageKind !== "supabase") {
+        throw error;
+      }
+      console.error(
+        `Demo accounts could not be loaded from Supabase, so this run uses a local file that resets on restart. Did you run supabase-shiftmatch.sql? ${error.message}`,
+      );
+      workforceService = createDemoWorkforceService(null);
+      await workforceService.initialize();
+    }
     console.warn(
-      "Local demo workforce mode is enabled. Accounts and timesheets are stored on this computer; do not use real employee or payroll data.",
+      "Demo workforce mode is enabled (logins manager/123 and employee/123). Do not use real employee or payroll data.",
     );
   }
 
