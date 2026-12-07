@@ -15,6 +15,7 @@ const { ShiftSwapService } = require("./shift-swap-service");
 const { WorkforceError, createWorkforceService } = require("./workforce-service");
 const { createWorkforceLocalService } = require("./workforce-local-service");
 const { CvFeedbackError, createCvAiService } = require("./cv-ai-service");
+const { AbTestError, createAbTestService } = require("./ab-test-service");
 
 const rootDirectory = __dirname;
 const maximumRequestBytes = 64 * 1024;
@@ -22,6 +23,9 @@ const maximumCvFeedbackRequestBytes = 256 * 1024;
 const cvFeedbackWindowMs = 10 * 60 * 1000;
 const cvFeedbackRequestsPerWindow = 10;
 const cvFeedbackRequestLog = new Map();
+const abEventWindowMs = 10 * 60 * 1000;
+const abEventsPerWindow = 60;
+const abEventRequestLog = new Map();
 const blockedStaticFiles = new Set([
   "package.json",
   "package-lock.json",
@@ -38,6 +42,9 @@ const blockedStaticFiles = new Set([
   "workforce-local-service.test.js",
   "cv-ai-service.js",
   "cv-ai-service.test.js",
+  "ab-test-service.js",
+  "ab-test-service.test.js",
+  "supabase-ab-test.sql",
   "employee-catalog.js",
   "supabase-schema.sql",
   ".fieldwork-local-data.json",
@@ -61,6 +68,7 @@ const workforceService = USE_SUPABASE
   ? createWorkforceService()
   : createWorkforceLocalService();
 const cvAiService = createCvAiService();
+const abTestService = createAbTestService();
 const accessCookieName = "fieldwork_access";
 const refreshCookieName = "fieldwork_refresh";
 
@@ -647,19 +655,51 @@ function serveStaticFile(request, response, pathname) {
   });
 }
 
-function allowCvFeedbackRequest(request) {
+function allowRequest(request, log, windowMs, maximumRequests) {
   const clientKey = request.socket.remoteAddress || "unknown";
   const now = Date.now();
-  const recent = (cvFeedbackRequestLog.get(clientKey) || []).filter(
-    (timestamp) => now - timestamp < cvFeedbackWindowMs,
-  );
-  if (recent.length >= cvFeedbackRequestsPerWindow) {
-    cvFeedbackRequestLog.set(clientKey, recent);
+  const recent = (log.get(clientKey) || []).filter((timestamp) => now - timestamp < windowMs);
+  if (recent.length >= maximumRequests) {
+    log.set(clientKey, recent);
     return false;
   }
   recent.push(now);
-  cvFeedbackRequestLog.set(clientKey, recent);
+  log.set(clientKey, recent);
   return true;
+}
+
+function allowCvFeedbackRequest(request) {
+  return allowRequest(request, cvFeedbackRequestLog, cvFeedbackWindowMs, cvFeedbackRequestsPerWindow);
+}
+
+async function handleAbTestRequest(request, response, pathname) {
+  if (request.method === "POST" && pathname === "/api/ab/event") {
+    requireSameOrigin(request);
+    if (!allowRequest(request, abEventRequestLog, abEventWindowMs, abEventsPerWindow)) {
+      sendError(response, 429, "Too many events from this device.");
+      return;
+    }
+    await abTestService.recordEvent(await readJsonBody(request));
+    response.writeHead(204, { "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (request.method === "GET" && pathname === "/api/ab/results") {
+    sendJson(response, 200, await abTestService.getResults());
+    return;
+  }
+  if (request.method === "GET" && pathname === "/api/ab/results.csv") {
+    const csv = await abTestService.getCsv();
+    response.writeHead(200, {
+      "Cache-Control": "no-store",
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="shiftmatch-ab-events.csv"',
+      "X-Content-Type-Options": "nosniff",
+    });
+    response.end(csv);
+    return;
+  }
+  sendError(response, 404, "Not found.");
 }
 
 async function handleCvFeedbackRequest(request, response) {
@@ -691,6 +731,18 @@ const server = http.createServer((request, response) => {
       }
       console.error("CV feedback request failed.", error);
       sendError(response, 500, "The AI checker failed. Please try again.");
+    });
+    return;
+  }
+
+  if (requestUrl.pathname.startsWith("/api/ab/")) {
+    handleAbTestRequest(request, response, requestUrl.pathname).catch((error) => {
+      if (error instanceof AbTestError || error instanceof WorkforceError || error.statusCode) {
+        sendError(response, error.statusCode ?? 400, error.message);
+        return;
+      }
+      console.error("A/B test request failed.", error);
+      sendError(response, 500, "The A/B test request failed.");
     });
     return;
   }
@@ -731,6 +783,11 @@ const server = http.createServer((request, response) => {
 });
 
 async function startServer() {
+  console.log(
+    abTestService.usesSupabase
+      ? "A/B test events are saved in Supabase."
+      : "A/B test events are saved in a local file (.shiftmatch-ab-events.json). Set SUPABASE_URL and SUPABASE_SECRET_KEY to save them in Supabase.",
+  );
   if (workforceService.isLocal) {
     await workforceService.initialize();
     console.warn(

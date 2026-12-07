@@ -3,3 +3,4 @@ node_modules/
 .env.*
 .fieldwork-local-data.json
 npm-debug.log*
+.shiftmatch-ab-events.json

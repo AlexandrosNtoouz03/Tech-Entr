@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Live results of the ShiftMatch home page A/B test." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#eceeed" />
+    <title>A/B test results — ShiftMatch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="team.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <script src="script.js" defer></script>
+    <script src="ab-results.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="ShiftMatch home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v2.5h11V27H9v-5h11v-2.5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#eceeed"/></svg></span>
+        <span>shiftmatch</span>
+      </a>
+    </header>
+    <main id="main">
+      <section class="team-heading section-wrap" aria-labelledby="ab-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Home page experiment</p>
+          <h1 id="ab-title">A/B test results<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">
+            Each visitor to the home page is randomly shown one version of the job seeker card and keeps it on later visits.
+            The metric is the share of visitors who click that card. Preview the versions with
+            <a href="index.html?variant=A">variant A</a> and <a href="index.html?variant=B">variant B</a> (previews are not counted).
+          </p>
+        </div>
+      </section>
+      <section class="tool-panel section-wrap" aria-labelledby="ab-table-title">
+        <h2 id="ab-table-title">Results so far</h2>
+        <table class="employee-table">
+          <thead>
+            <tr>
+              <th scope="col">Variant</th>
+              <th scope="col">Card text</th>
+              <th scope="col">Visitors</th>
+              <th scope="col">Clicked the card</th>
+              <th scope="col">Conversion</th>
+            </tr>
+          </thead>
+          <tbody id="ab-results-body">
+            <tr><td colspan="5">Loading…</td></tr>
+          </tbody>
+        </table>
+        <p class="tool-help" id="ab-test-summary" role="status" aria-live="polite"></p>
+        <p class="tool-help" id="ab-storage-note"></p>
+        <p class="tool-help">
+          <a href="/api/ab/results.csv">Download every event as CSV</a> for your own analysis (one row per view or click, with a random visitor ID).
+          <button class="employee-role-button" id="ab-refresh" type="button">Refresh</button>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

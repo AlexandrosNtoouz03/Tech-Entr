@@ -76,6 +76,18 @@ npm start
 
 After the first successful startup, remove `INITIAL_MANAGER_PASSWORD` from the process/deployment environment and restart the service. Keep the manager email in `MANAGER_EMAILS`.
 
+## Home page A/B test
+
+The home page randomly shows each visitor one of two versions of the job seeker card. Each visitor keeps the same version on later visits.
+
+- Variant A: "Find work that fits real life." (original)
+- Variant B: "Flexible hospitality jobs around your studies."
+- Metric: the share of unique visitors who click the job seeker card.
+
+Results, a chi-square test and a CSV download of every event are at `/ab-results.html`. Preview a version without it being counted with `index.html?variant=A` or `index.html?variant=B`.
+
+Events are saved in Supabase when `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set (this is separate from the employee accounts, which stay in local mode). To set it up, run `supabase-ab-test.sql` once in the Supabase SQL Editor, then add the two variables to the server's environment (on Render: Environment → Add environment variable). Without them, events go to `.shiftmatch-ab-events.json` on the server, which Render's free plan can wipe on a restart.
+
 ## Test employee profiles
 
 On the manager's [employee directory](./employees.html), select **Run test cases** to run reversible checks against all 20 Mukaka demo profiles. The runner verifies profile editing, unique employee assignments, company-wide custom roles, and browser persistence, then restores the data that was saved before the test.
