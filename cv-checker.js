@@ -235,6 +235,7 @@ function renderAiFeedback(feedback, jobs) {
       createCvTextElement("p", "cv-job-meta", `${job.business} · ${job.contractType} · ${job.hoursPerWeek}`),
     );
     card.append(createCvTextElement("p", "cv-ai-summary", entry.fitSummary));
+    appendAiList(card, "Things to know before applying", entry.thingsToKnow || [], "Nothing extra to flag for this listing.");
     appendAiList(card, "What matches", entry.strengths, "No clear matches were found.");
     appendAiList(card, "Not shown in your CV", entry.gaps, "No gaps were found.");
     appendAiList(card, "Suggested edits", entry.suggestions, "No suggestions for this listing.");
@@ -260,9 +261,11 @@ async function requestAiFeedback() {
     id: job.id,
     title: job.title,
     business: job.business,
+    location: typeof job.location === "string" ? job.location : "",
     contractType: job.contractType,
     hoursPerWeek: job.hoursPerWeek,
     description: job.description,
+    ...(typeof job.hourlyRate === "number" ? { hourlyRate: job.hourlyRate } : {}),
   }));
   const controller = new AbortController();
   aiRequest = controller;

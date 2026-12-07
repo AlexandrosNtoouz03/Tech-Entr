@@ -37,9 +37,9 @@
 
   if (variant === "B") {
     title.replaceChildren(
-      document.createTextNode("Flexible hospitality jobs"),
+      document.createTextNode("Jobs that fit"),
       document.createElement("br"),
-      document.createTextNode("around your studies."),
+      document.createTextNode("your studies."),
     );
   }
   card.dataset.abVariant = variant;

@@ -17,6 +17,7 @@ const JOB_FIELD_LIMITS = {
   id: 200,
   title: 200,
   business: 200,
+  location: 200,
   contractType: 100,
   hoursPerWeek: 100,
   description: 5_000,
@@ -39,6 +40,7 @@ const FeedbackSchema = z.object({
       strengths: z.array(z.string()),
       gaps: z.array(z.string()),
       suggestions: z.array(z.string()),
+      things_to_know: z.array(z.string()),
     }),
   ),
 });
@@ -52,6 +54,7 @@ For each listing, write:
 - strengths: up to four specific things in the CV that match the listing, referring to what the CV actually says.
 - gaps: up to four things the listing asks for that the CV does not show. Phrase them as "The CV doesn't show…" – a missing mention is not proof the person lacks the skill.
 - suggestions: up to four concrete edits to the CV for this listing, such as rewording a bullet, adding a measurable example, or moving a section. Only suggest adding things the person may genuinely have; never suggest inventing experience.
+- things_to_know: up to three honest points about the job itself that a student should know or check before applying, such as what the contract type means in practice (a zero-hours contract guarantees no hours; a min-max contract guarantees only the minimum), late closing or weekend shifts if the listing suggests them, travel if the location is outside the centre, or important details the listing leaves out (closing times, language requirements, how many hours an international student may work). Base these only on the listing and general knowledge of Dutch hospitality work; never invent facts about the business, and phrase anything the listing doesn't say as something to ask.
 
 Also write overall_summary: two or three sentences of general CV feedback (clarity, structure, length, missing contact details), not tied to one listing.
 
@@ -110,6 +113,12 @@ function validateRequest(body) {
     if (!cleaned.id || !cleaned.title) {
       throw new CvFeedbackError(400, `Job listing ${index + 1} needs an id and a title.`);
     }
+    if (job.hourlyRate !== undefined && job.hourlyRate !== null) {
+      if (typeof job.hourlyRate !== "number" || !Number.isFinite(job.hourlyRate) || job.hourlyRate < 0 || job.hourlyRate > 1000) {
+        throw new CvFeedbackError(400, `Job listing ${index + 1} hourly pay is not valid.`);
+      }
+      cleaned.hourlyRate = job.hourlyRate;
+    }
     if (seenIds.has(cleaned.id)) {
       throw new CvFeedbackError(400, "Each job listing needs a different id.");
     }
@@ -131,8 +140,10 @@ function buildUserMessage(cvText, jobs) {
         `<job job_id="${escapeTagContent(job.id).replace(/"/g, "&quot;")}">
 Title: ${escapeTagContent(job.title)}
 Business: ${escapeTagContent(job.business)}
+Location: ${escapeTagContent(job.location || "not stated")}
 Contract: ${escapeTagContent(job.contractType)}
 Hours per week: ${escapeTagContent(job.hoursPerWeek)}
+Hourly pay: ${job.hourlyRate === undefined ? "not stated" : `EUR ${job.hourlyRate.toFixed(2)}`}
 Description:
 ${escapeTagContent(job.description)}
 </job>`,
@@ -256,6 +267,7 @@ function createCvAiService({ client = null } = {}) {
             strengths: limitList(entry.strengths),
             gaps: limitList(entry.gaps),
             suggestions: limitList(entry.suggestions),
+            thingsToKnow: limitList(entry.things_to_know ?? [], 3),
           };
         }),
     };

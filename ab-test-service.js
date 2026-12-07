@@ -8,12 +8,12 @@ const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
-const EXPERIMENT = "job-seeker-card-v1";
+const EXPERIMENT = "job-seeker-card-v2";
 const VARIANTS = ["A", "B"];
 const EVENTS = ["view", "click"];
 const VARIANT_DESCRIPTIONS = {
   A: "Find work that fits real life.",
-  B: "Flexible hospitality jobs around your studies.",
+  B: "Jobs that fit your studies.",
 };
 const PAGE_SIZE = 1000;
 

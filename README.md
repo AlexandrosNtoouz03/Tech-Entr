@@ -81,7 +81,7 @@ After the first successful startup, remove `INITIAL_MANAGER_PASSWORD` from the p
 The home page randomly shows each visitor one of two versions of the job seeker card. Each visitor keeps the same version on later visits.
 
 - Variant A: "Find work that fits real life." (original)
-- Variant B: "Flexible hospitality jobs around your studies."
+- Variant B: "Jobs that fit your studies." (experiment `job-seeker-card-v2`; v1 used a longer text that wrapped onto four lines and was replaced after one visit)
 - Metric: the share of unique visitors who click the job seeker card.
 
 Results, a chi-square test and a CSV download of every event are at `/ab-results.html`. Preview a version without it being counted with `index.html?variant=A` or `index.html?variant=B`.
