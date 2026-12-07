@@ -20,14 +20,14 @@
     <link rel="stylesheet" href="team.css" />
     <link rel="stylesheet" href="tools.css?v=ai-feedback-1" />
     <script src="accounts.js?v=shift-swaps-1" defer></script>
-    <script src="script.js?v=menu-2" defer></script>
+    <script src="script.js?v=manager-1" defer></script>
     <script
       src="https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js"
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
       defer
     ></script>
-    <script src="cv-checker.js?v=ai-feedback-1" defer></script>
+    <script src="cv-checker.js?v=samples-1" defer></script>
   </head>
   <body data-account-roles="student,employee">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -68,7 +68,7 @@
       </section>
 
       <p class="prototype-note section-wrap" id="cv-status" role="status" aria-live="polite">
-        Your CV will be read locally and compared automatically with employer listings saved in this browser.
+        Your CV will be read locally and compared automatically with the current job listings, including the sample jobs.
       </p>
 
       <section class="tool-layout section-wrap">
@@ -86,8 +86,8 @@
             <small>Maximum file size: 10 MB. The document is read in this browser and is not uploaded. Its text is only sent if you choose AI feedback below. Parser libraries load from pinned CDNs.</small>
           </label>
           <p class="selected-file" id="selected-file" aria-live="polite">No CV selected.</p>
-          <p class="tool-help" id="job-data-status" role="status" aria-live="polite">Checking employer listings saved in this browser.</p>
-          <p class="tool-help">Available employer listings are read from this browser's saved job data. Scanned PDFs without selectable text cannot be checked; OCR is not included.</p>
+          <p class="tool-help" id="job-data-status" role="status" aria-live="polite">Checking the current job listings.</p>
+          <p class="tool-help">Your CV is compared with every job on the jobs page, sample jobs included. Scanned PDFs without selectable text cannot be checked; OCR is not included.</p>
           <p class="tool-help">This is a simple text comparison, not a hiring score. Missing words do not mean you lack a skill.</p>
 
           <section class="cv-ai-panel" aria-labelledby="cv-ai-title">
@@ -100,11 +100,11 @@
         </section>
 
         <aside class="tool-panel cv-result" aria-labelledby="cv-result-title">
-          <p class="eyebrow">Current employer listings</p>
+          <p class="eyebrow">Current job listings</p>
           <h2 id="cv-result-title">CV comparison</h2>
           <div class="cv-results cv-ai-results" id="cv-ai-results" aria-live="polite" hidden></div>
           <div class="cv-results" id="cv-results" aria-live="polite">
-            <p class="empty-state">Choose a PDF or DOCX CV to compare it with current listings saved in this browser.</p>
+            <p class="empty-state">Choose a PDF or DOCX CV to compare it with the current job listings.</p>
           </div>
         </aside>
       </section>

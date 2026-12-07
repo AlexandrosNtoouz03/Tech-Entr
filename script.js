@@ -121,11 +121,14 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   });
 }
 
+const defaultHiringManager = "Tom Watson";
+
 const sampleJobs = [
   {
     id: "demo-barista",
     title: "Barista & counter assistant",
     business: "Demo Café",
+    manager: defaultHiringManager,
     location: "Maastricht city centre",
     contractType: "Zero-hours contract",
     hoursPerWeek: "No guaranteed weekly hours",
@@ -139,6 +142,7 @@ const sampleJobs = [
     id: "demo-waiter",
     title: "Waiter / Waitress",
     business: "Sample Bistro",
+    manager: defaultHiringManager,
     location: "Wyck, Maastricht",
     contractType: "Fixed-hours contract",
     hoursPerWeek: "12–16 hours per week",
@@ -152,6 +156,7 @@ const sampleJobs = [
     id: "demo-kitchen",
     title: "Kitchen assistant",
     business: "Example Hotel",
+    manager: defaultHiringManager,
     location: "Maastricht",
     contractType: "Min-max contract",
     hoursPerWeek: "8–20 hours per week (8 guaranteed)",
@@ -177,6 +182,7 @@ function isJob(value) {
     typeof value.id === "string" &&
     typeof value.title === "string" &&
     typeof value.business === "string" &&
+    (value.manager === undefined || typeof value.manager === "string") &&
     typeof value.location === "string" &&
     typeof value.contractType === "string" &&
     typeof value.hoursPerWeek === "string" &&
@@ -232,6 +238,10 @@ function createTextElement(tagName, className, text) {
   return element;
 }
 
+function hiringManager(job) {
+  return job.manager || defaultHiringManager;
+}
+
 function formatHourlyRate(rate) {
   return `€${rate.toFixed(2)} / hr`;
 }
@@ -249,6 +259,7 @@ function renderJobDetails(job) {
   }
   card.append(createTextElement("h3", "", job.title));
   card.append(createTextElement("p", "job-detail-business", job.business));
+  card.append(createTextElement("p", "job-meta", `Hiring manager: ${hiringManager(job)}`));
 
   const facts = createTextElement("div", "job-detail-facts", "");
   facts.append(createTextElement("span", "job-detail-fact", job.location));
@@ -368,6 +379,7 @@ function renderEmployerJobs() {
     const card = createTextElement("article", "employer-job", "");
     card.append(createTextElement("h3", "", job.title));
     card.append(createTextElement("p", "", job.business));
+    card.append(createTextElement("p", "job-meta", `Hiring manager: ${hiringManager(job)}`));
     card.append(createTextElement("p", "job-meta", job.location));
     card.append(
       createTextElement("p", "job-meta", `${job.contractType} · ${job.hoursPerWeek}`),
@@ -441,6 +453,7 @@ if (jobForm instanceof HTMLFormElement) {
       id: crypto.randomUUID(),
       title: String(formData.get("title")).trim(),
       business: String(formData.get("business")).trim(),
+      manager: String(formData.get("manager") ?? defaultHiringManager).trim() || defaultHiringManager,
       location: String(formData.get("location")).trim(),
       contractType: String(formData.get("contractType")),
       hoursPerWeek: hoursPerWeek || "No guaranteed weekly hours",

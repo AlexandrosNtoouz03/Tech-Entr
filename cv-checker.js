@@ -101,9 +101,11 @@ function readJobListings() {
   }
 
   if (serialized === null) {
+    // Nothing saved yet: use the sample jobs the jobs page shows (defined in script.js).
+    const samples = typeof sampleJobs !== "undefined" && Array.isArray(sampleJobs) ? sampleJobs : [];
     return {
-      jobs: [],
-      message: "No employer listings are saved in this browser yet.",
+      jobs: samples,
+      message: `${samples.length} job ${samples.length === 1 ? "listing is" : "listings are"} ready to compare.`,
     };
   }
 
@@ -113,13 +115,12 @@ function readJobListings() {
       throw new TypeError("Saved employer listing data has an unexpected format.");
     }
 
-    const activeListings = savedListings.filter((job) => !job.isDemo);
     return {
-      jobs: activeListings,
+      jobs: savedListings,
       message:
-        activeListings.length === 0
-          ? "No employer-posted listings are saved in this browser yet."
-          : `${activeListings.length} employer ${activeListings.length === 1 ? "listing is" : "listings are"} ready to compare.`,
+        savedListings.length === 0
+          ? "There are no job listings to compare yet."
+          : `${savedListings.length} job ${savedListings.length === 1 ? "listing is" : "listings are"} ready to compare.`,
     };
   } catch (error) {
     console.error("Could not parse saved employer listings.", error);
@@ -144,7 +145,7 @@ function updateJobDataStatus() {
       createCvTextElement(
         "p",
         "empty-state",
-        "No employer-posted listings are saved in this browser. Once listings are posted here, upload your CV to compare automatically.",
+        "There are no job listings yet. Once jobs are posted, upload your CV to compare automatically.",
       ),
     );
   } else if (availableJobs === null) {
@@ -168,7 +169,7 @@ function updateAiAvailability() {
   }
   if (!Array.isArray(availableJobs) || availableJobs.length === 0) {
     aiButton.disabled = true;
-    aiStatus.textContent = "AI feedback needs at least one employer listing saved in this browser.";
+    aiStatus.textContent = "AI feedback needs at least one job listing.";
     return;
   }
   if (cvText.trim().length > aiMaximumCvCharacters) {
@@ -361,7 +362,7 @@ function renderComparisons(text) {
       createCvTextElement(
         "p",
         "empty-state",
-        "No employer-posted listings are saved in this browser, so there is nothing to compare yet.",
+        "There are no job listings yet, so there is nothing to compare.",
       ),
     );
     return;
@@ -472,7 +473,7 @@ if (
 
     if (!file) {
       selectedFile.textContent = "No CV selected.";
-      cvStatus.textContent = "Select a CV file to compare it with current employer listings.";
+      cvStatus.textContent = "Select a CV file to compare it with the current job listings.";
       return;
     }
 
@@ -493,7 +494,7 @@ if (
     }
 
     if (availableJobs === null) {
-      cvStatus.textContent = "Employer listings could not be loaded, so the CV was not processed.";
+      cvStatus.textContent = "Job listings could not be loaded, so the CV was not processed.";
       cvResults.replaceChildren(
         createCvTextElement("p", "empty-state", jobDataStatus.textContent),
       );
@@ -518,7 +519,7 @@ if (
       cvText = extractedText;
       const sizeInMegabytes = (file.size / (1024 * 1024)).toFixed(2);
       selectedFile.textContent = `${file.name} processed locally (${sizeInMegabytes} MB).`;
-      cvStatus.textContent = "CV text extracted locally. Comparing it with saved employer listings.";
+      cvStatus.textContent = "CV text extracted locally. Comparing it with the current job listings.";
       renderComparisons(cvText);
       updateAiAvailability();
     } catch (error) {
