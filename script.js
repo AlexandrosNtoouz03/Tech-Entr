@@ -126,6 +126,7 @@ const defaultHiringManager = "Tom Watson";
 const sampleJobs = [
   {
     id: "demo-barista",
+    roleStyle: { pace: "busy", setting: "guest-facing", structure: "balance", teamwork: "collaborative" },
     title: "Barista & counter assistant",
     business: "Demo Café",
     manager: defaultHiringManager,
@@ -140,6 +141,7 @@ const sampleJobs = [
   },
   {
     id: "demo-waiter",
+    roleStyle: { pace: "busy", setting: "guest-facing", structure: "clear", teamwork: "collaborative" },
     title: "Waiter / Waitress",
     business: "Sample Bistro",
     manager: defaultHiringManager,
@@ -154,6 +156,7 @@ const sampleJobs = [
   },
   {
     id: "demo-kitchen",
+    roleStyle: { pace: "varied", setting: "behind-scenes", structure: "clear", teamwork: "both" },
     title: "Kitchen assistant",
     business: "Example Hotel",
     manager: defaultHiringManager,
@@ -183,6 +186,7 @@ function isJob(value) {
     typeof value.title === "string" &&
     typeof value.business === "string" &&
     (value.manager === undefined || typeof value.manager === "string") &&
+    (value.roleStyle === undefined || (typeof value.roleStyle === "object" && value.roleStyle !== null)) &&
     typeof value.location === "string" &&
     typeof value.contractType === "string" &&
     typeof value.hoursPerWeek === "string" &&
@@ -269,12 +273,15 @@ function renderJobDetails(job) {
   card.append(facts);
   card.append(createTextElement("p", "job-detail-description", job.description));
 
+  renderWorkStyleFit(card, job);
+  renderApplySection(card, job);
+
   const contactLink = document.createElement("a");
-  contactLink.className = "button button-dark";
+  contactLink.className = "text-link job-contact-link";
   contactLink.href = `mailto:${encodeURIComponent(job.email)}?subject=${encodeURIComponent(
     `Interest in ${job.title}`,
   )}`;
-  contactLink.append(document.createTextNode("Contact employer "));
+  contactLink.append(document.createTextNode("Or email the employer "));
   const arrow = createTextElement("span", "", "↗");
   arrow.setAttribute("aria-hidden", "true");
   contactLink.append(arrow);
@@ -290,6 +297,170 @@ function renderJobDetails(job) {
   }
 
   details.append(card);
+}
+
+function workStyleAvailable(job) {
+  return typeof workStyle !== "undefined" && workStyle.isValid(job.roleStyle);
+}
+
+function renderWorkStyleFit(card, job) {
+  if (!workStyleAvailable(job)) {
+    return;
+  }
+  const section = createTextElement("section", "job-fit", "");
+  section.append(createTextElement("h4", "", "Work-style fit"));
+  const profile = workStyle.readProfile();
+
+  if (!profile) {
+    section.append(createTextElement("p", "job-fit-role", `This role: ${workStyle.describeRole(job.roleStyle)}`));
+    const help = createTextElement(
+      "p",
+      "job-fit-help",
+      "See how this role's pace, type of work, structure and teamwork compare with how you like to work. ",
+    );
+    const link = document.createElement("a");
+    link.href = "personality.html?from=jobs";
+    link.textContent = "Answer 4 quick questions";
+    help.append(link);
+    section.append(help);
+  } else {
+    const comparison = workStyle.compare(job.roleStyle, profile);
+    section.append(
+      createTextElement(
+        "p",
+        "job-fit-summary",
+        `${workStyle.summaryText(comparison)}. Differences aren't a problem: ask about them on a trial shift.`,
+      ),
+    );
+    section.append(workStyle.renderComparison(comparison, "You"));
+    const change = document.createElement("a");
+    change.className = "job-fit-change";
+    change.href = "personality.html?from=jobs";
+    change.textContent = "Change my answers";
+    section.append(change);
+  }
+  card.append(section);
+}
+
+function createFormField(labelText, name, type, options = {}) {
+  const label = createTextElement("label", "form-field", "");
+  label.append(createTextElement("span", "", labelText));
+  const input = document.createElement(type === "textarea" ? "textarea" : "input");
+  input.name = name;
+  if (type !== "textarea") {
+    input.type = type;
+  } else {
+    input.rows = 3;
+  }
+  Object.assign(input, options);
+  label.append(input);
+  return label;
+}
+
+function renderApplySection(card, job) {
+  const toggle = createTextElement("button", "button button-dark", "Apply with my profile ");
+  toggle.type = "button";
+  const arrow = createTextElement("span", "", "↗");
+  arrow.setAttribute("aria-hidden", "true");
+  toggle.append(arrow);
+
+  const form = document.createElement("form");
+  form.className = "apply-form";
+  form.hidden = true;
+  form.noValidate = false;
+  form.append(createTextElement("h4", "", `Apply for ${job.title}`));
+  form.append(
+    createTextElement(
+      "p",
+      "apply-note",
+      `${hiringManager(job)} at ${job.business} will see your name, email and message. This is a demo: please use made-up details.`,
+    ),
+  );
+  form.append(createFormField("Your name", "name", "text", { required: true, maxLength: 100, autocomplete: "name" }));
+  form.append(createFormField("Your email", "email", "email", { required: true, maxLength: 254, autocomplete: "email" }));
+  form.append(
+    createFormField("Message (optional)", "message", "textarea", {
+      maxLength: 1000,
+      placeholder: "When can you work, and why this job?",
+    }),
+  );
+
+  const profile = typeof workStyle !== "undefined" ? workStyle.readProfile() : null;
+  const share = createTextElement("label", "apply-share", "");
+  const shareBox = document.createElement("input");
+  shareBox.type = "checkbox";
+  shareBox.name = "shareWorkStyle";
+  shareBox.checked = Boolean(profile);
+  shareBox.disabled = !profile;
+  share.append(
+    shareBox,
+    document.createTextNode(
+      profile
+        ? " Share my work-style answers with the hiring manager"
+        : " Answer the work-style questions first if you'd like to share them (optional)",
+    ),
+  );
+  form.append(share);
+
+  const submit = createTextElement("button", "button button-dark", "Send application");
+  submit.type = "submit";
+  const status = createTextElement("p", "form-status", "");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  form.append(submit, status);
+
+  toggle.addEventListener("click", () => {
+    form.hidden = !form.hidden;
+    if (!form.hidden) {
+      form.querySelector("input")?.focus();
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) {
+      return;
+    }
+    const data = new FormData(form);
+    submit.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const response = await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jobId: job.id,
+          jobTitle: job.title,
+          business: job.business,
+          manager: hiringManager(job),
+          name: data.get("name"),
+          email: data.get("email"),
+          message: data.get("message"),
+          workStyle: shareBox.checked && profile ? profile : null,
+          roleStyle: workStyleAvailable(job) ? job.roleStyle : null,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || "Your application could not be sent. Try again.");
+      }
+      form.replaceChildren(
+        createTextElement("h4", "", "Application sent"),
+        createTextElement(
+          "p",
+          "apply-note",
+          `${hiringManager(job)} can now see your application. If it's a fit, you'll be invited to a trial shift.`,
+        ),
+      );
+      toggle.hidden = true;
+    } catch (error) {
+      status.textContent =
+        error instanceof TypeError ? "ShiftMatch couldn't be reached. Check your connection and try again." : error.message;
+      submit.disabled = false;
+    }
+  });
+
+  card.append(toggle, form);
 }
 
 function renderStudentJobs() {
@@ -381,6 +552,9 @@ function renderEmployerJobs() {
     card.append(createTextElement("p", "", job.business));
     card.append(createTextElement("p", "job-meta", `Hiring manager: ${hiringManager(job)}`));
     card.append(createTextElement("p", "job-meta", job.location));
+    if (workStyleAvailable(job)) {
+      card.append(createTextElement("p", "job-meta", `Work style: ${workStyle.describeRole(job.roleStyle)}`));
+    }
     card.append(
       createTextElement("p", "job-meta", `${job.contractType} · ${job.hoursPerWeek}`),
     );
@@ -460,8 +634,22 @@ if (jobForm instanceof HTMLFormElement) {
       hourlyRate,
       email: String(formData.get("email")).trim(),
       description: String(formData.get("description")).trim(),
+      roleStyle: {
+        pace: String(formData.get("rolePace")),
+        setting: String(formData.get("roleSetting")),
+        structure: String(formData.get("roleStructure")),
+        teamwork: String(formData.get("roleTeamwork")),
+      },
       isDemo: false,
     };
+
+    if (typeof workStyle !== "undefined" && !workStyle.isValid(newJob.roleStyle)) {
+      const status = document.querySelector("#form-status");
+      if (status) {
+        status.textContent = "Describe what the role is like before publishing the job.";
+      }
+      return;
+    }
 
     if (Object.values(newJob).some((value) => typeof value === "string" && value.length === 0)) {
       const status = document.querySelector("#form-status");
@@ -480,7 +668,7 @@ if (jobForm instanceof HTMLFormElement) {
     renderEmployerJobs();
     const status = document.querySelector("#form-status");
     if (status) {
-      status.textContent = "Job published in this browser. Students can now view it.";
+      status.textContent = "Job published. Students can now view it and apply.";
     }
     jobForm.reset();
     updateHoursRequirement();

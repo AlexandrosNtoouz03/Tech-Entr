@@ -100,6 +100,17 @@ To set it up, run `supabase-shiftmatch.sql` once in the Supabase SQL Editor, the
 
 Shared page data works by putting the latest values into every page the server sends and saving each change back (`shared-state.js`). The last save wins, so two people editing the same list at the same moment can overwrite each other. Generated schedules and shift swaps are still kept in server memory and reset when the server restarts.
 
+## Work-style fit and applications
+
+Added after the interviews: an owner wanted to see applicants' personality and team fit ("you need to be a bit of an extrovert… via email you can't tell", as long as it isn't discriminatory), and two student workers said personality and the team matter most.
+
+- When posting a job (`businesses.html`), the manager also describes the role with the four work-style questions: pace, type of work, structure and teamwork. The sample jobs have role styles too.
+- Job seekers answer the same questions on `personality.html`. The answers are saved only on their device (`work-style.js`), and each job then shows a question-by-question comparison (match / partly / different) on `students.html`.
+- "Apply with my profile" sends the name, email, optional message and, if the applicant ticks the box, their work-style answers (`POST /api/applications`, `applications-service.js`). Applications are stored in the app-state store (Supabase when configured).
+- Only a signed-in manager can read applications (`GET /api/manager/applications`). They appear on `businesses.html` under Applicants, grouped by job in the order people applied, with the comparison and an "Invite to a trial shift" email link.
+
+The comparison is not a score, does not rank or filter applicants, and uses only job-related preferences the applicant chose to share, never protected characteristics. A person makes every decision. This keeps the feature on the safer side of the EU AI Act, where AI systems that screen or rank job candidates are high-risk.
+
 ## Test employee profiles
 
 On the manager's [employee directory](./employees.html), select **Run test cases** to run reversible checks against all 20 Mukaka demo profiles. The runner verifies profile editing, unique employee assignments, company-wide custom roles, and browser persistence, then restores the data that was saved before the test.

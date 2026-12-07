@@ -18,6 +18,7 @@ const { CvFeedbackError, createCvAiService } = require("./cv-ai-service");
 const { AbTestError, createAbTestService } = require("./ab-test-service");
 const { createAppStateStore } = require("./app-state-store");
 const { SharedStateError, createSharedStateService } = require("./shared-state-service");
+const { ApplicationError, createApplicationsService } = require("./applications-service");
 
 const rootDirectory = __dirname;
 const maximumRequestBytes = 64 * 1024;
@@ -51,6 +52,8 @@ const blockedStaticFiles = new Set([
   "app-state-store.test.js",
   "shared-state-service.js",
   "shared-state-service.test.js",
+  "applications-service.js",
+  "applications-service.test.js",
   "employee-catalog.js",
   "supabase-schema.sql",
   ".fieldwork-local-data.json",
@@ -90,6 +93,8 @@ let workforceService = USE_SUPABASE_AUTH
   ? createWorkforceService()
   : createDemoWorkforceService(appStateStore);
 const sharedStateService = createSharedStateService({ store: appStateStore });
+const applicationsService = createApplicationsService({ store: appStateStore });
+const applicationRequestLog = new Map();
 const maximumSharedStateRequestBytes = 1024 * 1024;
 const cvAiService = createCvAiService();
 const abTestService = createAbTestService();
@@ -718,6 +723,24 @@ function allowCvFeedbackRequest(request) {
   return allowRequest(request, cvFeedbackRequestLog, cvFeedbackWindowMs, cvFeedbackRequestsPerWindow);
 }
 
+async function handleApplicationsRequest(request, response, pathname) {
+  if (request.method === "POST" && pathname === "/api/applications") {
+    requireSameOrigin(request);
+    if (!allowRequest(request, applicationRequestLog, 10 * 60 * 1000, 10)) {
+      sendError(response, 429, "Too many applications from this device. Wait a few minutes and try again.");
+      return;
+    }
+    sendJson(response, 201, await applicationsService.submit(await readJsonBody(request)));
+    return;
+  }
+  if (request.method === "GET" && pathname === "/api/manager/applications") {
+    await requireWorkforceRole(request, response, ["manager"]);
+    sendJson(response, 200, { applications: await applicationsService.list() });
+    return;
+  }
+  sendError(response, 404, "Not found.");
+}
+
 async function handleSharedStateRequest(request, response) {
   requireSameOrigin(request);
   await sharedStateService.update(await readJsonBody(request, maximumSharedStateRequestBytes));
@@ -784,6 +807,21 @@ const server = http.createServer((request, response) => {
       }
       console.error("CV feedback request failed.", error);
       sendError(response, 500, "The AI checker failed. Please try again.");
+    });
+    return;
+  }
+
+  if (requestUrl.pathname === "/api/applications" || requestUrl.pathname === "/api/manager/applications") {
+    handleApplicationsRequest(request, response, requestUrl.pathname).catch((error) => {
+      if (error instanceof ApplicationError || error instanceof WorkforceError || error.statusCode) {
+        if (error.statusCode >= 500) {
+          console.error("Application request failed.", error.message);
+        }
+        sendError(response, error.statusCode ?? 400, error.message);
+        return;
+      }
+      console.error("Application request failed.", error);
+      sendError(response, 500, "The application could not be processed.");
     });
     return;
   }

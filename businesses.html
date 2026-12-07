@@ -17,8 +17,11 @@
     />
     <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
     <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="work-style.css?v=2" />
     <script src="accounts.js?v=shift-swaps-1" defer></script>
-    <script src="script.js?v=manager-1" defer></script>
+    <script src="work-style.js?v=1" defer></script>
+    <script src="script.js?v=fit-1" defer></script>
+    <script src="applicants.js?v=1" defer></script>
   </head>
   <body data-account-role="business">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -128,6 +131,49 @@
             </label>
           </div>
 
+          <fieldset class="role-style">
+            <legend>What is this role like?</legend>
+            <p class="role-style-help">Applicants answer the same four questions about how they like to work, so you can see where the role fits them and what to talk about on a trial shift. Describe the job, not the person you want.</p>
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Pace</span>
+                <select name="rolePace" required>
+                  <option value="" selected disabled>Choose</option>
+                  <option value="busy">Lively and fast-paced</option>
+                  <option value="steady">Steady and predictable</option>
+                  <option value="varied">A mix of busy and quiet</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>Type of work</span>
+                <select name="roleSetting" required>
+                  <option value="" selected disabled>Choose</option>
+                  <option value="guest-facing">Mostly with guests</option>
+                  <option value="behind-scenes">Mostly behind the scenes</option>
+                  <option value="both">Both guests and behind the scenes</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>Structure</span>
+                <select name="roleStructure" required>
+                  <option value="" selected disabled>Choose</option>
+                  <option value="clear">Clear routines</option>
+                  <option value="variety">Lots of variety</option>
+                  <option value="balance">Some routine, some variety</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>Teamwork</span>
+                <select name="roleTeamwork" required>
+                  <option value="" selected disabled>Choose</option>
+                  <option value="collaborative">Close teamwork</option>
+                  <option value="independent">Mostly independent tasks</option>
+                  <option value="both">A mix of both</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
           <div class="form-footer">
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
             <button class="button button-dark" type="submit">Publish job <span aria-hidden="true">↗</span></button>
@@ -148,6 +194,19 @@
         </aside>
       </section>
 
+      <section class="applicants-panel section-wrap" id="applicants" aria-labelledby="applicants-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">People who applied</p>
+            <h2 id="applicants-title">Applicants</h2>
+          </div>
+          <button class="applicants-refresh" id="applicants-refresh" type="button">Refresh</button>
+        </div>
+        <p class="role-style-help">Applicants are listed in the order they applied. The work-style comparison shows where the role and the applicant line up, to plan the conversation and trial shift. It is not a score and should not decide who gets hired.</p>
+        <div id="applicants-list" aria-live="polite">
+          <p class="empty-state">Loading applicants…</p>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer section-wrap">
