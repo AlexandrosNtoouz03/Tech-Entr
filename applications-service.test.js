@@ -138,7 +138,7 @@ test("every reason except 'other' has text the applicant sees", () => {
   }
 });
 
-test("a sample applicant is added once, when no applications exist yet", async () => {
+test("a sample applicant is added once", async () => {
   const store = memoryStore();
   const service = createApplicationsService({ store });
   assert.equal(await service.ensureSampleApplications(), true);
@@ -161,12 +161,14 @@ test("a sample applicant is added once, when no applications exist yet", async (
   assert.deepEqual((await service.lookup({ applications: [{ id: sample.id, token: "anything-anything" }] })).applications, []);
 });
 
-test("the sample applicant is not added when applications already exist", async () => {
+test("the sample applicant is added next to applications that already exist", async () => {
   const store = memoryStore();
   const service = createApplicationsService({ store });
   await service.submit(application);
+  assert.equal(await service.ensureSampleApplications(), true);
+  assert.deepEqual((await service.list()).map((entry) => entry.name), ["Sam Test", "Jamie de Vries"]);
   assert.equal(await service.ensureSampleApplications(), false);
-  assert.equal((await service.list()).length, 1);
+  assert.equal((await service.list()).length, 2);
 });
 
 test("applications saved before statuses existed are listed as pending", async () => {

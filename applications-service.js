@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const { applicationReasons } = require("./application-reasons");
 
 const STORE_KEY = "applications";
+const SAMPLE_FLAG_KEY = "applications-sample-added";
 const STATUSES = ["pending", "approved", "denied"];
 const MAXIMUM_APPLICATIONS = 2000;
 const MAXIMUM_COMMENT = 300;
@@ -237,19 +238,25 @@ function createApplicationsService({ store, now = () => new Date() }) {
     return { applications: found };
   }
 
-  // Adds the sample applicant the first time the app runs (no applications saved yet).
-  // Returns true when it was added. Later runs leave the saved list alone.
+  // Adds the sample applicant once, next to any applications already saved.
+  // A flag records that it was added, so it never comes back after that, whatever
+  // the manager decides about it. Returns true when it was added.
   function ensureSampleApplications() {
     const run = queue.then(async () => {
-      if ((await store.get(STORE_KEY)) !== null) {
+      if ((await store.get(SAMPLE_FLAG_KEY)) === true) {
         return false;
       }
+      const applications = await load();
       const createdAt = now().toISOString();
-      await store.set(
-        STORE_KEY,
-        SAMPLE_APPLICATIONS.map((application) => ({ ...application, createdAt })),
+      const missing = SAMPLE_APPLICATIONS.filter(
+        (sample) => !applications.some((application) => application.id === sample.id),
       );
-      return true;
+      if (missing.length > 0) {
+        applications.push(...missing.map((sample) => ({ ...sample, createdAt })));
+        await store.set(STORE_KEY, applications);
+      }
+      await store.set(SAMPLE_FLAG_KEY, true);
+      return missing.length > 0;
     });
     queue = run.catch(() => {});
     return run;
