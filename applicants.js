@@ -4,6 +4,7 @@
 // The manager marks each application pending, approved or denied and filters by status.
 const applicantsList = document.querySelector("#applicants-list");
 const applicantsRefresh = document.querySelector("#applicants-refresh");
+const applicantsSummary = document.querySelector("#applicants-summary");
 
 const applicationStatuses = {
   pending: { label: "Pending", plural: "Pending" },
@@ -26,7 +27,9 @@ const statusActions = {
 };
 
 let allApplications = [];
-let activeFilter = "pending";
+// The page can be opened on a tab, e.g. applicants.html?status=approved.
+const requestedFilter = new URLSearchParams(window.location.search).get("status");
+let activeFilter = ["pending", "approved", "denied", "all"].includes(requestedFilter) ? requestedFilter : "pending";
 
 function applicantText(tagName, className, text) {
   const element = document.createElement(tagName);
@@ -164,6 +167,15 @@ function renderApplicant(application) {
     applicantText("span", `status-badge status-${application.status}`, applicationStatuses[application.status].label),
   );
   card.append(header);
+  if (application.isDemo) {
+    card.append(
+      applicantText(
+        "p",
+        "sample-applicant-note",
+        "Sample applicant made up for the demo, so you can see how the work-style fit looks.",
+      ),
+    );
+  }
   card.append(
     applicantText(
       "span",
@@ -266,6 +278,9 @@ function renderFilterTabs() {
     tab.setAttribute("aria-pressed", String(key === activeFilter));
     tab.addEventListener("click", () => {
       activeFilter = key;
+      const url = new URL(window.location.href);
+      url.searchParams.set("status", key);
+      history.replaceState(null, "", url);
       renderApplicants();
     });
     tabs.append(tab);
@@ -368,6 +383,37 @@ async function loadApplicants() {
       ),
     );
   }
+}
+
+// On the jobs page: a one-line count that links to the Applicants page.
+async function loadApplicantsSummary() {
+  try {
+    const response = await fetch("/api/manager/applications", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) {
+      return;
+    }
+    const { applications } = await response.json();
+    const counts = { pending: 0, approved: 0, denied: 0 };
+    for (const application of applications) {
+      counts[application.status in counts ? application.status : "pending"] += 1;
+    }
+    applicantsSummary.replaceChildren();
+    for (const [status, label] of [["pending", "pending"], ["approved", "approved"], ["denied", "declined"]]) {
+      if (applicantsSummary.childNodes.length > 0) {
+        applicantsSummary.append(document.createTextNode(" · "));
+      }
+      const link = document.createElement("a");
+      link.href = `applicants.html?status=${status}`;
+      link.textContent = `${counts[status]} ${label}`;
+      applicantsSummary.append(link);
+    }
+  } catch {
+    // Keep the default text if the count can't be loaded.
+  }
+}
+
+if (applicantsSummary instanceof HTMLElement) {
+  loadApplicantsSummary();
 }
 
 if (applicantsList instanceof HTMLElement && typeof workStyle !== "undefined") {

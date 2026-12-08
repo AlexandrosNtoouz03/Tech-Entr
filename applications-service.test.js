@@ -138,6 +138,37 @@ test("every reason except 'other' has text the applicant sees", () => {
   }
 });
 
+test("a sample applicant is added once, when no applications exist yet", async () => {
+  const store = memoryStore();
+  const service = createApplicationsService({ store });
+  assert.equal(await service.ensureSampleApplications(), true);
+  const [sample] = await service.list();
+  assert.equal(sample.isDemo, true);
+  assert.equal(sample.status, "pending");
+
+  // Its work style is valid and compares with the waiter role: 3 of 4 match.
+  const { SAMPLE_APPLICATIONS } = require("./applications-service");
+  assert.deepEqual(validateApplication({ ...SAMPLE_APPLICATIONS[0] }).workStyle, sample.workStyle);
+
+  // A manager's decision on it is kept, and it isn't added again on the next start.
+  await service.updateStatus(sample.id, { status: "approved" });
+  assert.equal(await service.ensureSampleApplications(), false);
+  const listed = await service.list();
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].status, "approved");
+
+  // It can't be looked up as someone's own application (it has no private code).
+  assert.deepEqual((await service.lookup({ applications: [{ id: sample.id, token: "anything-anything" }] })).applications, []);
+});
+
+test("the sample applicant is not added when applications already exist", async () => {
+  const store = memoryStore();
+  const service = createApplicationsService({ store });
+  await service.submit(application);
+  assert.equal(await service.ensureSampleApplications(), false);
+  assert.equal((await service.list()).length, 1);
+});
+
 test("applications saved before statuses existed are listed as pending", async () => {
   const store = memoryStore();
   await store.set("applications", [{ id: "old-1", name: "Old", jobId: "j", jobTitle: "Job", createdAt: "2026-12-07T10:00:00Z" }]);

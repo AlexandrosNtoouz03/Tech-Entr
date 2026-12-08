@@ -1,0 +1,95 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Review applications to your hospitality jobs: pending, approved and declined."
+    />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>Applicants — ShiftMatch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
+    <link rel="stylesheet" href="audiences.css" />
+    <link rel="stylesheet" href="work-style.css?v=6" />
+    <script src="accounts.js?v=shift-swaps-1" defer></script>
+    <script src="work-style.js?v=1" defer></script>
+    <script src="script.js?v=status-1" defer></script>
+    <script src="application-reasons.js?v=1" defer></script>
+    <script src="applicants.js?v=4" defer></script>
+  </head>
+  <body data-account-role="business">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="brand" href="index.html" aria-label="ShiftMatch home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v2.5h11V27H9v-5h11v-2.5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>shiftmatch</span>
+      </a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="businesses.html">Jobs</a>
+        <a aria-current="page" href="#main">Applicants</a>
+        <a href="timesheets.html">Time approvals</a>
+        <a href="employees.html">Employees</a>
+        <a href="scheduling.html">Scheduling</a>
+        <a href="scheduling.html#team-availability">Availability</a>
+        <a href="shift-changes.html">Shift changes</a>
+        <span class="account-badge" id="demo-account-badge" hidden></span>
+        <button class="account-signout" type="button" data-demo-signout hidden>Sign out</button>
+        <a class="nav-cta" href="businesses.html#post-job">Post a job <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="dashboard-heading section-wrap" aria-labelledby="applicants-page-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Manager workspace</p>
+          <h1 id="applicants-page-title">Applicants<span class="heading-period">.</span></h1>
+          <p class="dashboard-intro">Everyone who applied to your jobs, sorted into pending, approved and declined. Decide on new applications, invite people to a trial shift, and keep track of who you said no to and why.</p>
+        </div>
+        <a class="text-link dashboard-switch" href="businesses.html">Your jobs <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="applicants-panel section-wrap" id="applicants" aria-labelledby="applicants-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">People who applied</p>
+            <h2 id="applicants-title">Applicants</h2>
+          </div>
+          <button class="applicants-refresh" id="applicants-refresh" type="button">Refresh</button>
+        </div>
+        <p class="role-style-help">Applicants are listed in the order they applied. The work-style comparison shows where the role and the applicant line up, to plan the conversation and trial shift. It is not a score and should not decide who gets hired.</p>
+        <div id="applicants-list" aria-live="polite">
+          <p class="empty-state">Loading applicants…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v2.5h11V27H9v-5h11v-2.5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#f4f6f4"/></svg></span>
+        <span>shiftmatch</span>
+      </a>
+      <p>Good things take good people.</p>
+      <span>© <span id="current-year"></span> ShiftMatch</span>
+    </footer>
+  </body>
+</html>
+

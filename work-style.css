@@ -393,3 +393,16 @@
 .applicant-actions[hidden] {
   display: none;
 }
+
+.sample-applicant-note {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  background: var(--yellow-soft);
+  color: #5c4a07;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.applicants-panel .button {
+  flex-shrink: 0;
+}

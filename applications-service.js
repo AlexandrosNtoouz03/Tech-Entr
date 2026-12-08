@@ -80,6 +80,26 @@ function validateApplication(body) {
   };
 }
 
+// A made-up applicant so managers can see what an application with a work-style fit
+// looks like before anyone has applied. Marked isDemo and labelled in the manager view.
+const SAMPLE_APPLICATIONS = [
+  {
+    id: "sample-applicant-jamie",
+    jobId: "demo-waiter",
+    jobTitle: "Waiter / Waitress",
+    business: "Sample Bistro",
+    manager: "Tom Watson",
+    name: "Jamie de Vries",
+    email: "jamie.sample@example.com",
+    message:
+      "Second-year student, free Thursday to Saturday evenings. I worked two summers in a busy beach café and like being around guests.",
+    workStyle: { pace: "busy", setting: "guest-facing", structure: "variety", teamwork: "collaborative" },
+    roleStyle: { pace: "busy", setting: "guest-facing", structure: "clear", teamwork: "collaborative" },
+    status: "pending",
+    isDemo: true,
+  },
+];
+
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
@@ -217,7 +237,25 @@ function createApplicationsService({ store, now = () => new Date() }) {
     return { applications: found };
   }
 
-  return { submit, list, updateStatus, lookup };
+  // Adds the sample applicant the first time the app runs (no applications saved yet).
+  // Returns true when it was added. Later runs leave the saved list alone.
+  function ensureSampleApplications() {
+    const run = queue.then(async () => {
+      if ((await store.get(STORE_KEY)) !== null) {
+        return false;
+      }
+      const createdAt = now().toISOString();
+      await store.set(
+        STORE_KEY,
+        SAMPLE_APPLICATIONS.map((application) => ({ ...application, createdAt })),
+      );
+      return true;
+    });
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  return { submit, list, updateStatus, lookup, ensureSampleApplications };
 }
 
-module.exports = { ApplicationError, STATUSES, WORK_STYLE_OPTIONS, createApplicationsService, validateApplication };
+module.exports = { ApplicationError, SAMPLE_APPLICATIONS, STATUSES, WORK_STYLE_OPTIONS, createApplicationsService, validateApplication };

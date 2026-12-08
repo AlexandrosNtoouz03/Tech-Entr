@@ -17,12 +17,12 @@
     />
     <link rel="stylesheet" href="styles.css?v=october-timetable-1" />
     <link rel="stylesheet" href="audiences.css" />
-    <link rel="stylesheet" href="work-style.css?v=5" />
+    <link rel="stylesheet" href="work-style.css?v=6" />
     <script src="accounts.js?v=shift-swaps-1" defer></script>
     <script src="work-style.js?v=1" defer></script>
     <script src="script.js?v=status-1" defer></script>
     <script src="application-reasons.js?v=1" defer></script>
-    <script src="applicants.js?v=3" defer></script>
+    <script src="applicants.js?v=4" defer></script>
   </head>
   <body data-account-role="business">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -44,6 +44,8 @@
         <span>shiftmatch</span>
       </a>
       <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a aria-current="page" href="#main">Jobs</a>
+        <a href="applicants.html">Applicants</a>
         <a href="timesheets.html">Time approvals</a>
         <a href="employees.html">Employees</a>
         <a href="scheduling.html">Scheduling</a>
@@ -196,18 +198,15 @@
         </aside>
       </section>
 
-      <section class="applicants-panel section-wrap" id="applicants" aria-labelledby="applicants-title">
+      <section class="applicants-panel section-wrap" aria-labelledby="applicants-link-title">
         <div class="panel-heading">
           <div>
             <p class="eyebrow">People who applied</p>
-            <h2 id="applicants-title">Applicants</h2>
+            <h2 id="applicants-link-title">Applicants</h2>
           </div>
-          <button class="applicants-refresh" id="applicants-refresh" type="button">Refresh</button>
+          <a class="button button-dark" href="applicants.html">Open applicants <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="role-style-help">Applicants are listed in the order they applied. The work-style comparison shows where the role and the applicant line up, to plan the conversation and trial shift. It is not a score and should not decide who gets hired.</p>
-        <div id="applicants-list" aria-live="polite">
-          <p class="empty-state">Loading applicants…</p>
-        </div>
+        <p class="role-style-help" id="applicants-summary" aria-live="polite">Applications to your jobs are on their own page, sorted into pending, approved and declined.</p>
       </section>
     </main>
 

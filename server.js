@@ -928,6 +928,13 @@ async function startServer() {
       `Shared page data could not be loaded, so pages start without it. Did you run supabase-shiftmatch.sql? ${error.message}`,
     );
   }
+  try {
+    if (await applicationsService.ensureSampleApplications()) {
+      console.log("Added a sample applicant (Jamie de Vries) so managers can see a work-style fit.");
+    }
+  } catch (error) {
+    console.error(`The sample applicant could not be added. ${error.message}`);
+  }
   if (workforceService.isLocal) {
     try {
       await workforceService.initialize();
