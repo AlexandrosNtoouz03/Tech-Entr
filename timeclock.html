@@ -24,12 +24,27 @@
   <body data-workforce-role="employee">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <a class="brand" href="timeclock.html" aria-label="ShiftMatch home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M9 8h16v5H14v2.5h11V27H9v-5h11v-2.5H9V8Z" fill="#f2cd45"/><circle cx="23.5" cy="8.5" r="2.5" fill="#eceeed"/></svg></span>
         <span>shiftmatch</span>
       </a>
-      <nav class="navigation workforce-nav" aria-label="Account navigation">
-        <a href="employee.html">Timetable &amp; shift changes</a>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a aria-current="page" href="#main">Clock in / out</a>
+        <a href="employee.html">My timetable &amp; shift changes</a>
+        <a href="availability.html">Set unavailability</a>
+        <a href="personality.html">Work style</a>
+        <a href="cv-checker.html">CV checker</a>
         <span class="account-badge" id="workforce-account-badge" hidden></span>
         <button class="account-signout" type="button" data-workforce-signout>Sign out</button>
       </nav>
